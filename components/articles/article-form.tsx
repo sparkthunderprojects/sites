@@ -103,7 +103,7 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
             <Textarea value={v.body} onChange={(e) => set('body', e.target.value)} rows={26} className="font-mono text-sm leading-relaxed"
               placeholder={'## A heading\n\nWrite in Markdown. **Bold**, *italic*, [links](https://example.com), > quotes, - lists.\n\n![Alt text](https://image-url.jpg "Optional caption")'} />
           ) : (
-            <div className="sp-root min-h-[30rem] rounded-lg border border-border bg-white p-8" style={{ ['--s-heading-font' as string]: 'inherit' }}>
+            <div className="sp-root min-h-[30rem] rounded-lg border border-border bg-white p-8" style={{ ['--s-heading' as string]: 'inherit' }}>
               <div className="sp-prose">{v.body.trim() ? <Markdown source={v.body} /> : <p className="text-muted-foreground">Nothing to preview yet.</p>}</div>
             </div>
           )}

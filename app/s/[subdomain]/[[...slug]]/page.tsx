@@ -130,7 +130,7 @@ export default async function PublishedPage({ params }: { params: Params }) {
               <a className="sp-article-card" key={a.slug} href={articleHref(basePath, a)}>
                 <div className="sp-media">{coverSrc(a.cover_url) ? <img src={coverSrc(a.cover_url)} alt={a.cover_alt} loading="lazy" /> : <div className="sp-ph" data-i={i} />}</div>
                 <div className="sp-article-body">
-                  <h2 style={{ fontFamily: 'var(--s-heading-font)', fontSize: '1.35rem', margin: '.35rem 0 .5rem' }}>{a.title}</h2>
+                  <h2 style={{ fontFamily: 'var(--s-heading)', fontSize: '1.35rem', margin: '.35rem 0 .5rem' }}>{a.title}</h2>
                   {a.excerpt ? <p>{a.excerpt}</p> : null}
                   <span className="sp-meta">{[a.author_name, fmtDate(a.published_at), `${a.read_minutes} min read`].filter(Boolean).join(' · ')}</span>
                 </div>
