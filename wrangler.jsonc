@@ -10,7 +10,7 @@
   },
   "observability": { "enabled": true },
   "vars": {
-    "ROOT_DOMAIN": "",
+    "ROOT_DOMAIN": "sparkthundersite.com",
     "SUPABASE_URL": "https://vaimrdbditkagqacynrh.supabase.co",
     "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2qjTDOpRCCtu724k3wVNpQ_Q1N1CdOv"
   }
