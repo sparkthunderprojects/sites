@@ -227,3 +227,15 @@ async function seedPettySociety(supabase: Supa, siteId: string): Promise<void> {
   }));
   await supabase.from('site_articles').insert(rows);
 }
+
+export async function setCustomDomain(siteId: string, value: string): Promise<{ ok: boolean; error?: string; domain?: string }> {
+  await requireUser();
+  let d = value.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0].replace(/^www\./, '');
+  if (d && !/^([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/.test(d)) return { ok: false, error: 'Enter a domain like example.com.' };
+  if (d.endsWith('.workers.dev') || d.endsWith('.localhost')) return { ok: false, error: 'That domain cannot be used.' };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('sites').update({ custom_domain: d || null }).eq('id', siteId).eq('kind', 'builder').select('id');
+  if (error?.code === '23505') return { ok: false, error: 'That domain is already connected to another site.' };
+  if (error || !data?.length) return { ok: false, error: 'Could not save the domain.' };
+  return { ok: true, domain: d };
+}

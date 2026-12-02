@@ -16,7 +16,7 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
   const root = await rootDomain();
   const { data: site } = await supabase
     .from('sites')
-    .select('id, subdomain, draft_json, published_at')
+    .select('id, subdomain, draft_json, published_at, custom_domain')
     .eq('id', id)
     .eq('kind', 'builder')
     .maybeSingle();
@@ -51,6 +51,7 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
       rootDomain={root}
       inbox={inbox ?? 0}
       articles={articles}
+      customDomain={site.custom_domain ?? ''}
     />
   );
 }

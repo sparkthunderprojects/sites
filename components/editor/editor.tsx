@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from
 import {
   ArrowLeft, Check, ExternalLink, FileText, Inbox, Layers, Loader2, Monitor, MousePointerClick, Newspaper, Palette, Settings2, Smartphone,
 } from 'lucide-react';
-import { changeSubdomain, deleteSite, publishSite, saveDraft, unpublishSite } from '@/app/actions';
+import { changeSubdomain, deleteSite, publishSite, saveDraft, setCustomDomain, unpublishSite } from '@/app/actions';
 import type { ArticleCard } from '@/lib/articles';
 import { SiteView } from '@/components/site/site-view';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,7 @@ export interface EditorProps {
   rootDomain: string;
   inbox: number;
   articles?: ArticleCard[];
+  customDomain?: string;
 }
 
 const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
@@ -40,7 +41,7 @@ const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
   { id: 'site', label: 'Site', icon: Settings2 },
 ];
 
-export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt: initialPublished, rootDomain, inbox, articles }: EditorProps) {
+export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt: initialPublished, rootDomain, inbox, articles, customDomain }: EditorProps) {
   const [doc, setDoc] = useState<SiteDoc>(initialDoc);
   const [activeId, setActiveId] = useState(initialDoc.pages[0].id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -210,7 +211,7 @@ export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt:
             {tab === 'site' ? (
               <SitePanel
                 doc={doc} mutate={mutate} siteId={siteId} subdomain={subdomain} rootDomain={rootDomain}
-                isLive={isLive} onSubdomain={setSubdomain}
+                isLive={isLive} onSubdomain={setSubdomain} customDomain={customDomain ?? ''}
                 onUnpublish={async () => { await unpublishSite(siteId); setPublishedAt(null); }}
               />
             ) : null}
@@ -270,8 +271,9 @@ export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt:
 }
 
 function SitePanel({
-  doc, mutate, siteId, subdomain, rootDomain, isLive, onSubdomain, onUnpublish,
+  doc, mutate, siteId, subdomain, rootDomain, isLive, onSubdomain, onUnpublish, customDomain,
 }: {
+  customDomain: string;
   doc: SiteDoc;
   mutate: (fn: (d: SiteDoc) => void) => void;
   siteId: string;
@@ -284,6 +286,16 @@ function SitePanel({
   const [sub, setSub] = useState(subdomain);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [dom, setDom] = useState(customDomain);
+  const [domMsg, setDomMsg] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function saveDomain() {
+    setBusy(true);
+    const res = await setCustomDomain(siteId, dom);
+    setBusy(false);
+    if (res.ok) { setDom(res.domain ?? ''); setDomMsg({ ok: true, text: res.domain ? 'Saved. Point the domain at Sparksite to go live.' : 'Domain removed.' }); }
+    else setDomMsg({ ok: false, text: res.error ?? 'Could not save.' });
+  }
 
   async function saveSub() {
     setBusy(true);
@@ -329,6 +341,16 @@ function SitePanel({
         </div>
         <p className="break-all text-xs text-muted-foreground">{rootDomain ? `${sub}.${rootDomain}` : `…/s/${sub}`}</p>
         {msg ? <p className={cn('text-xs', msg.ok ? 'text-green-700' : 'text-destructive')}>{msg.text}</p> : null}
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Custom domain</p>
+        <div className="flex items-center gap-2">
+          <Input className="h-9 text-sm" value={dom} placeholder="example.com" onChange={(e) => { setDom(e.target.value); setDomMsg(null); }} />
+          <Button size="sm" variant="outline" onClick={saveDomain} disabled={busy || dom === customDomain}>Save</Button>
+        </div>
+        <p className="text-xs text-muted-foreground">Use the bare domain. The www version redirects to it. The site must be published.</p>
+        {domMsg ? <p className={cn('text-xs', domMsg.ok ? 'text-green-700' : 'text-destructive')}>{domMsg.text}</p> : null}
       </div>
 
       <div className="space-y-3 border-t border-border pt-5">
