@@ -73,10 +73,10 @@ export const docSchema = z
     }
   });
 
-export function parseDoc(json: string | null | undefined): SiteDoc | null {
-  if (!json) return null;
+export function parseDoc(input: unknown): SiteDoc | null {
+  if (!input) return null;
   try {
-    const res = docSchema.safeParse(JSON.parse(json));
+    const res = docSchema.safeParse(typeof input === 'string' ? JSON.parse(input) : input);
     return res.success ? (res.data as SiteDoc) : null;
   } catch {
     return null;

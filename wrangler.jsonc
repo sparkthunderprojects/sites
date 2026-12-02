@@ -10,14 +10,8 @@
   },
   "observability": { "enabled": true },
   "vars": {
-    "ROOT_DOMAIN": ""
-  },
-  "d1_databases": [
-    {
-      "binding": "DB",
-      "database_name": "sparksite-db",
-      "database_id": "f2082cf7-22e6-4f4b-a44c-e51617f1ec76",
-      "migrations_dir": "migrations"
-    }
-  ]
+    "ROOT_DOMAIN": "",
+    "SUPABASE_URL": "https://vaimrdbditkagqacynrh.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_2qjTDOpRCCtu724k3wVNpQ_Q1N1CdOv"
+  }
 }

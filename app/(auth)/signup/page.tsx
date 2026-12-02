@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { signup } from '@/app/actions';
 import { AuthForm } from '@/components/app/auth-form';
 
-export const metadata: Metadata = { title: 'Create your account' };
+export const metadata: Metadata = { title: 'Create your account', robots: { index: false } };
 
 export default function SignupPage() {
   return (

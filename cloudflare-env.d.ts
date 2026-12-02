@@ -1,5 +1,6 @@
 interface CloudflareEnv {
-  DB: D1Database;
   ASSETS: Fetcher;
   ROOT_DOMAIN?: string;
+  SUPABASE_URL: string;
+  SUPABASE_PUBLISHABLE_KEY: string;
 }

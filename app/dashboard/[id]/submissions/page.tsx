@@ -4,20 +4,23 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 import { DashboardHeader } from '@/components/app/dashboard-header';
 import { getUser } from '@/lib/auth';
-import { getDb } from '@/lib/db';
+import { createClient } from '@/lib/supabase/server';
 
 export const metadata: Metadata = { title: 'Messages' };
 
 export default async function SubmissionsPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const user = (await getUser())!;
-  const db = await getDb();
-  const site = await db.prepare('SELECT id, name FROM sites WHERE id = ? AND user_id = ?').bind(id, user.id).first<{ id: string; name: string }>();
+  const supabase = await createClient();
+  const { data: site } = await supabase.from('sites').select('id, name').eq('id', id).maybeSingle();
   if (!site) notFound();
-  const { results } = await db
-    .prepare('SELECT id, page, data_json, created_at FROM submissions WHERE site_id = ? ORDER BY created_at DESC LIMIT 200')
-    .bind(id)
-    .all<{ id: string; page: string; data_json: string; created_at: number }>();
+  const { data } = await supabase
+    .from('submissions')
+    .select('id, page, name, email, message, created_at')
+    .eq('site_id', id)
+    .order('created_at', { ascending: false })
+    .limit(200);
+  const results = data ?? [];
 
   return (
     <>
@@ -33,13 +36,12 @@ export default async function SubmissionsPage({ params }: { params: Promise<{ id
             <p className="rounded-2xl border border-dashed border-border p-10 text-center text-muted-foreground">No messages yet.</p>
           ) : (
             results.map((r) => {
-              let d: Record<string, string> = {};
-              try { d = JSON.parse(r.data_json); } catch {}
+              const d = { name: r.name, email: r.email, message: r.message };
               return (
                 <article key={r.id} className="rounded-2xl border border-border bg-card p-6">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <h2 className="font-sans text-base font-semibold tracking-normal">{d.name || 'Anonymous'}</h2>
-                    <time className="text-xs text-muted-foreground" dateTime={new Date(r.created_at).toISOString()}>
+                    <time className="text-xs text-muted-foreground" dateTime={r.created_at}>
                       {new Date(r.created_at).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'UTC' })} UTC
                     </time>
                   </div>

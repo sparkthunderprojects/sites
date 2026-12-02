@@ -2,24 +2,24 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Editor } from '@/components/editor/editor';
 import { getUser } from '@/lib/auth';
-import { getDb, getEnv } from '@/lib/db';
+import { createClient } from '@/lib/supabase/server';
+import { rootDomain } from '@/lib/supabase/config';
 import { parseDoc } from '@/lib/doc';
 
 export const metadata: Metadata = { title: 'Editor' };
 
 export default async function EditorPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const user = (await getUser())!;
-  const db = await getDb();
-  const env = await getEnv();
-  const site = await db
-    .prepare(
-      `SELECT id, subdomain, draft_json, published_at,
-              (SELECT COUNT(*) FROM submissions WHERE site_id = sites.id) AS inbox
-       FROM sites WHERE id = ? AND user_id = ?`,
-    )
-    .bind(id, user.id)
-    .first<{ id: string; subdomain: string; draft_json: string; published_at: number | null; inbox: number }>();
+  await getUser();
+  const supabase = await createClient();
+  const root = await rootDomain();
+  const { data: site } = await supabase
+    .from('sites')
+    .select('id, subdomain, draft_json, published_at')
+    .eq('id', id)
+    .eq('kind', 'builder')
+    .maybeSingle();
+  const { count: inbox } = await supabase.from('submissions').select('id', { count: 'exact', head: true }).eq('site_id', id);
   if (!site) notFound();
   const doc = parseDoc(site.draft_json);
   if (!doc) {
@@ -34,9 +34,9 @@ export default async function EditorPage({ params }: { params: Promise<{ id: str
       siteId={site.id}
       initialDoc={doc}
       subdomain={site.subdomain}
-      publishedAt={site.published_at}
-      rootDomain={env.ROOT_DOMAIN ?? ''}
-      inbox={site.inbox}
+      publishedAt={site.published_at ? new Date(site.published_at).getTime() : null}
+      rootDomain={root}
+      inbox={inbox ?? 0}
     />
   );
 }

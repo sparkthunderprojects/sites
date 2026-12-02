@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import { headers } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { SiteView } from '@/components/site/site-view';
-import { getDb } from '@/lib/db';
+import { createAnonClient } from '@/lib/supabase/server';
 import { findPage, parseDoc, type SiteDoc } from '@/lib/doc';
 import { googleFontsHref } from '@/lib/themes';
 
@@ -11,13 +11,11 @@ export const dynamic = 'force-dynamic';
 type Params = Promise<{ subdomain: string; slug?: string[] }>;
 
 async function load(subdomain: string): Promise<{ id: string; doc: SiteDoc } | null> {
-  const db = await getDb();
-  const row = await db
-    .prepare('SELECT id, published_json FROM sites WHERE subdomain = ? AND published_json IS NOT NULL')
-    .bind(subdomain)
-    .first<{ id: string; published_json: string }>();
+  const supabase = await createAnonClient();
+  const { data } = await supabase.rpc('get_published_site', { p_subdomain: subdomain });
+  const row = Array.isArray(data) ? data[0] : null;
   if (!row) return null;
-  const doc = parseDoc(row.published_json);
+  const doc = parseDoc(row.doc);
   return doc ? { id: row.id, doc } : null;
 }
 

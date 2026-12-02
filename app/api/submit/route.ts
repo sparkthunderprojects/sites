@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { clientIp } from '@/lib/auth';
-import { getDb, rateLimit } from '@/lib/db';
-import { newId } from '@/lib/blocks';
+import { createAnonClient } from '@/lib/supabase/server';
 
 const body = z.object({
-  siteId: z.string().min(1).max(40),
+  siteId: z.string().uuid(),
   page: z.string().max(40),
   hp: z.string().max(200).optional(),
   fields: z.object({
@@ -28,18 +27,18 @@ export async function POST(req: Request) {
   // Honeypot: pretend success so bots learn nothing.
   if (hp) return NextResponse.json({ ok: true });
 
-  const ip = await clientIp();
-  if (!(await rateLimit(`submit:${ip}:${siteId}`, 5, 600))) {
-    return NextResponse.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
-  }
-
-  const db = await getDb();
-  const site = await db.prepare('SELECT id FROM sites WHERE id = ? AND published_json IS NOT NULL').bind(siteId).first();
-  if (!site) return NextResponse.json({ error: 'This site is not accepting messages.' }, { status: 404 });
-
-  await db
-    .prepare('INSERT INTO submissions (id, site_id, page, data_json, created_at) VALUES (?, ?, ?, ?, ?)')
-    .bind(newId() + newId(), siteId, page.replace(/[^a-z0-9-]/g, ''), JSON.stringify(fields), Date.now())
-    .run();
+  const supabase = await createAnonClient();
+  const { data, error } = await supabase.rpc('submit_message', {
+    p_site_id: siteId,
+    p_page: page,
+    p_name: fields.name,
+    p_email: fields.email,
+    p_message: fields.message,
+    p_client: await clientIp(),
+  });
+  if (error) return NextResponse.json({ error: 'Could not send your message.' }, { status: 500 });
+  if (data === 'rate_limited') return NextResponse.json({ error: 'Too many messages. Please try again later.' }, { status: 429 });
+  if (data === 'not_found') return NextResponse.json({ error: 'This site is not accepting messages.' }, { status: 404 });
+  if (data !== 'ok') return NextResponse.json({ error: 'Please check your details.' }, { status: 400 });
   return NextResponse.json({ ok: true });
 }
