@@ -16,7 +16,7 @@
     {
       "binding": "DB",
       "database_name": "sparksite-db",
-      "database_id": "00000000-0000-0000-0000-000000000000",
+      "database_id": "f2082cf7-22e6-4f4b-a44c-e51617f1ec76",
       "migrations_dir": "migrations"
     }
   ]
