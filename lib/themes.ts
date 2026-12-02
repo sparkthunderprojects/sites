@@ -45,6 +45,7 @@ export const THEME_PRESETS: Theme[] = [
   { preset: 'midnight', primary: '#8b7bff', accent: '#3ee0c5', background: '#0e0f1a', foreground: '#eeeef8', headingFont: 'space-grotesk', bodyFont: 'inter', radius: 'round' },
   { preset: 'coral-pop', primary: '#ff5a4f', accent: '#ffd23f', background: '#fffaf5', foreground: '#1d1a2f', headingFont: 'sora', bodyFont: 'manrope', radius: 'round' },
   { preset: 'ocean', primary: '#0b5fa5', accent: '#7fd6e8', background: '#f3f8fb', foreground: '#0d2233', headingFont: 'lora', bodyFont: 'inter', radius: 'soft' },
+  { preset: 'editorial', primary: '#231e1b', accent: '#a65973', background: '#fbf9f6', foreground: '#231e1b', headingFont: 'playfair', bodyFont: 'inter', radius: 'sharp' },
 ];
 
 export const PRESET_LABELS: Record<string, string> = {
@@ -54,6 +55,7 @@ export const PRESET_LABELS: Record<string, string> = {
   midnight: 'Midnight',
   'coral-pop': 'Coral Pop',
   ocean: 'Ocean',
+  editorial: 'Editorial',
 };
 
 export function themeStyle(t: Theme): Record<string, string> {

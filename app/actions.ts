@@ -6,6 +6,7 @@ import { createClient } from '@/lib/supabase/server';
 import { getUser, siteOrigin } from '@/lib/auth';
 import { docSchema, slugify, validSubdomain, type SiteDoc } from '@/lib/doc';
 import { buildTemplate, TEMPLATES } from '@/lib/templates';
+import { readingMinutes, slugifyArticle } from '@/lib/articles';
 
 export interface FormState {
   error?: string;
@@ -98,7 +99,10 @@ export async function createSite(_: FormState, formData: FormData): Promise<Form
       .insert({ user_id: user.id, kind: 'builder', name, subdomain, draft_json: doc })
       .select('id')
       .single();
-    if (!error && data) redirect(`/dashboard/${data.id}`);
+    if (!error && data) {
+      if (template === 'petty-society') await seedPettySociety(supabase, data.id);
+      redirect(`/dashboard/${data.id}`);
+    }
     if (error?.code === '23505') continue; // subdomain taken, try the next one
     if (error?.code === '42501') return { error: 'You have reached the limit of 10 sites.' };
     return { error: 'Could not create the site. Please try again.' };
@@ -191,4 +195,35 @@ export async function deleteSite(siteId: string): Promise<void> {
   const supabase = await createClient();
   await supabase.from('sites').delete().eq('id', siteId);
   redirect('/dashboard');
+}
+
+type Supa = Awaited<ReturnType<typeof createClient>>;
+
+/** Loads the Petty Society stories into a new site. Fully written articles are published; summaries become drafts. */
+async function seedPettySociety(supabase: Supa, siteId: string): Promise<void> {
+  const seed = (await import('@/lib/petty-seed.json')).default as {
+    articles: { slug: string; title: string; category: string; excerpt: string; author: string; date: string; image: string; imageAlt: string; body: string; authorBio: string; draft: boolean }[];
+  };
+  const names = [...new Set(seed.articles.map((a) => a.category))];
+  const { data: cats } = await supabase
+    .from('site_categories')
+    .insert(names.map((name, i) => ({ site_id: siteId, name, slug: slugifyArticle(name), sort: i })))
+    .select('id, name');
+  const byName = new Map((cats ?? []).map((c) => [c.name, c.id]));
+  const rows = seed.articles.map((a) => ({
+    site_id: siteId,
+    category_id: byName.get(a.category),
+    slug: a.slug,
+    title: a.title,
+    excerpt: a.excerpt,
+    body: a.body,
+    cover_url: a.image,
+    cover_alt: a.imageAlt,
+    author_name: a.author,
+    author_bio: a.authorBio,
+    read_minutes: readingMinutes(a.body),
+    status: a.draft ? 'draft' : 'published',
+    published_at: a.draft ? null : a.date,
+  }));
+  await supabase.from('site_articles').insert(rows);
 }

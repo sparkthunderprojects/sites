@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import {
-  ArrowLeft, Check, ExternalLink, FileText, Inbox, Layers, Loader2, Monitor, MousePointerClick, Palette, Settings2, Smartphone,
+  ArrowLeft, Check, ExternalLink, FileText, Inbox, Layers, Loader2, Monitor, MousePointerClick, Newspaper, Palette, Settings2, Smartphone,
 } from 'lucide-react';
 import { changeSubdomain, deleteSite, publishSite, saveDraft, unpublishSite } from '@/app/actions';
+import type { ArticleCard } from '@/lib/articles';
 import { SiteView } from '@/components/site/site-view';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -29,6 +30,7 @@ export interface EditorProps {
   publishedAt: number | null;
   rootDomain: string;
   inbox: number;
+  articles?: ArticleCard[];
 }
 
 const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
@@ -38,7 +40,7 @@ const TABS: { id: Tab; label: string; icon: typeof Layers }[] = [
   { id: 'site', label: 'Site', icon: Settings2 },
 ];
 
-export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt: initialPublished, rootDomain, inbox }: EditorProps) {
+export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt: initialPublished, rootDomain, inbox, articles }: EditorProps) {
   const [doc, setDoc] = useState<SiteDoc>(initialDoc);
   const [activeId, setActiveId] = useState(initialDoc.pages[0].id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -162,6 +164,9 @@ export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt:
 
         <div className="flex items-center gap-2">
           <Button asChild variant="ghost" size="sm" className="gap-1.5">
+            <Link href={`/dashboard/${siteId}/articles`}><Newspaper className="h-4 w-4" /><span className="hidden md:inline">Articles</span></Link>
+          </Button>
+          <Button asChild variant="ghost" size="sm" className="gap-1.5">
             <Link href={`/dashboard/${siteId}/submissions`}><Inbox className="h-4 w-4" /><span className="hidden md:inline">Messages</span>{inbox ? <span className="rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-foreground">{inbox}</span> : null}</Link>
           </Button>
           {isLive ? (
@@ -219,7 +224,7 @@ export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt:
             style={{ height: 'calc(100vh - 7rem)' }}
           >
             <div className="h-full overflow-y-auto" onClickCapture={onPreviewClick}>
-              <SiteView doc={doc} page={page} siteId={siteId} basePath="" editor={{ selectedId, onSelect: (id) => { setSelectedId(id); setTab('sections'); } }} />
+              <SiteView doc={doc} page={page} siteId={siteId} basePath="" articles={articles} editor={{ selectedId, onSelect: (id) => { setSelectedId(id); setTab('sections'); } }} />
             </div>
           </div>
         </main>

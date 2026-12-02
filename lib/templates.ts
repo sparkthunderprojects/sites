@@ -1,6 +1,7 @@
 import { createBlock, newId, type Block, type BlockType, type BlockProps } from './blocks';
 import type { Page, SiteDoc } from './doc';
 import { THEME_PRESETS } from './themes';
+import { PETTY } from './petty-hero';
 
 export interface TemplateMeta {
   id: string;
@@ -12,6 +13,7 @@ export const TEMPLATES: TemplateMeta[] = [
   { id: 'launch', name: 'Launch page', blurb: 'One page that explains an idea and collects interest.' },
   { id: 'studio', name: 'Creative studio', blurb: 'A portfolio for designers, photographers and makers.' },
   { id: 'local', name: 'Local business', blurb: 'Services, story and a way to get in touch.' },
+  { id: 'petty-society', name: 'Editorial magazine', blurb: 'Magazine homepage with articles, categories and SEO. Comes with the Petty Society stories.' },
   { id: 'blank', name: 'Blank', blurb: 'Start from nothing and add your own sections.' },
 ];
 
@@ -35,6 +37,51 @@ export function buildTemplate(id: string, siteName: string): SiteDoc {
   };
 
   switch (id) {
+    case 'petty-society':
+      return {
+        ...base,
+        brand: { ...base.brand, ctaLabel: 'Subscribe', ctaHref: '#contact' },
+        theme: preset('editorial'),
+        pages: [
+          page('', 'Home', [
+            block('hero', {
+              eyebrow: 'The August Issue',
+              heading: PETTY.hero.title,
+              subheading: PETTY.hero.excerpt,
+              primaryLabel: 'Read the latest',
+              primaryHref: '#articles',
+              style: 'image',
+              imageUrl: PETTY.hero.image,
+              align: 'left',
+            }),
+            block('articles', { eyebrow: 'Latest', heading: 'Latest stories', layout: 'featured', count: '6' }),
+            block('articles', { eyebrow: 'Beauty', heading: 'Rituals and skin', layout: 'grid', count: '3', category: 'beauty' }),
+            block('articles', { eyebrow: 'Makeup', heading: 'The new architecture of the face', layout: 'list', count: '4', category: 'makeup' }),
+            block('split', {
+              eyebrow: 'Miss Petty \u00d7 Petty Society',
+              heading: 'Where the brand meets the story',
+              body: 'Every product has a philosophy. Every look has a lineage. Petty Society is where craft becomes culture, told by the editors, artists and faces who shape it.',
+              imageUrl: 'https://images.pexels.com/photos/10464307/pexels-photo-10464307.jpeg?auto=compress&cs=tinysrgb&h=900&w=1600',
+              imageAlt: 'Fashion portrait of a woman with colorful makeup and artistic clothing',
+              imageSide: 'right',
+              ctaLabel: 'Discover Miss Petty',
+              ctaHref: '#',
+            }),
+            block('contact', {
+              heading: 'Stay in the loop',
+              text: 'Send us a note, a story idea or a hello. We read everything.',
+              buttonLabel: 'Send',
+            }),
+          ], true, `${siteName} is an editorial home for beauty, makeup, trends and the people behind them.`),
+          page('about', 'About', [
+            block('text', {
+              eyebrow: 'About',
+              heading: `About ${siteName}`,
+              body: 'We tell stories about beauty: the craft, the culture and the people who make it. Change this text in the editor.',
+            }),
+          ], true, `About ${siteName}.`),
+        ],
+      };
     case 'launch':
       return {
         ...base,

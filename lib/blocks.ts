@@ -25,7 +25,8 @@ export type BlockType =
   | 'testimonials'
   | 'faq'
   | 'cta'
-  | 'contact';
+  | 'contact'
+  | 'articles';
 
 export type PropValue = string | Record<string, string>[];
 export type BlockProps = Record<string, PropValue>;
@@ -378,6 +379,43 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
       { key: 'successMessage', label: 'Success message', kind: 'text' },
     ],
   },
+  articles: {
+    type: 'articles',
+    label: 'Articles',
+    description: 'Latest articles from your site',
+    icon: 'Newspaper',
+    defaults: {
+      eyebrow: 'Latest',
+      heading: 'Latest stories',
+      subheading: '',
+      layout: 'grid',
+      count: '6',
+      category: '',
+      allLabel: 'See all',
+    },
+    fields: [
+      { key: 'eyebrow', label: 'Eyebrow', kind: 'text' },
+      { key: 'heading', label: 'Heading', kind: 'text' },
+      { key: 'subheading', label: 'Intro', kind: 'textarea' },
+      {
+        key: 'layout',
+        label: 'Layout',
+        kind: 'select',
+        options: [
+          { value: 'grid', label: 'Grid of cards' },
+          { value: 'featured', label: 'One big, rest small' },
+          { value: 'list', label: 'Simple list' },
+        ],
+      },
+      {
+        key: 'count',
+        label: 'How many',
+        kind: 'select',
+        options: ['3', '4', '6', '9', '12'].map((v) => ({ value: v, label: v })),
+      },
+      { key: 'category', label: 'Only this category (slug, optional)', kind: 'text', placeholder: 'beauty' },
+    ],
+  },
 };
 
 export const BLOCK_ORDER: BlockType[] = [
@@ -391,6 +429,7 @@ export const BLOCK_ORDER: BlockType[] = [
   'faq',
   'cta',
   'contact',
+  'articles',
 ];
 
 export function newId(): string {

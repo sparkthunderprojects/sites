@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import {
-  AlignLeft, ArrowDown, ArrowUp, BarChart3, CircleHelp, Copy, Grid2x2, Images, LayoutTemplate, Mail, Megaphone,
+  AlignLeft, ArrowDown, ArrowUp, BarChart3, CircleHelp, Copy, Grid2x2, Images, LayoutTemplate, Mail, Megaphone, Newspaper,
   PanelLeft, Plus, Quote, Trash2, type LucideIcon,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,7 +18,7 @@ import { FONTS, PRESET_LABELS, THEME_PRESETS, type FontKey, type Theme } from '@
 import { cn } from '@/lib/utils';
 
 export const BLOCK_ICONS: Record<string, LucideIcon> = {
-  LayoutTemplate, Grid2x2, BarChart3, AlignLeft, PanelLeft, Images, Quote, CircleHelp, Megaphone, Mail,
+  LayoutTemplate, Grid2x2, BarChart3, AlignLeft, PanelLeft, Images, Quote, CircleHelp, Megaphone, Mail, Newspaper,
 };
 
 type Mutate = (fn: (d: SiteDoc) => void) => void;

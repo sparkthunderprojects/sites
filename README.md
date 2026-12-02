@@ -1,43 +1,29 @@
 # Sparksite
 
-A Shopify-style website builder, minus the shop. Users sign up, pick a template, edit sections in a live
-preview, and publish to their own address. Visitors can send messages through a built-in contact form.
+A "Shopify for websites" (non-ecommerce): sign up, pick a template, edit sections visually, publish to a subdomain.
+Includes an Articles module (Markdown, categories, tags, FAQs, SEO fields, auto-redirects) and a per-site SEO layer
+(canonicals, Open Graph, JSON-LD, sitemap.xml, robots.txt, rss.xml).
 
-**Stack:** Next.js 15 (App Router) · Tailwind · shadcn/ui · Cloudflare Workers via OpenNext · Cloudflare D1.
-Everything runs on the Cloudflare free plan; there are no external services.
+## Stack
+- Next.js 15 (App Router) on Cloudflare Workers via `@opennextjs/cloudflare`
+- Supabase (Auth, Postgres with RLS). The Worker only holds the public publishable key; public reads and the contact form go through security-definer functions.
 
-## How it works
-
-- `lib/blocks.ts` is the registry of section types (hero, features, gallery, FAQ, contact…).
-- A site is one JSON document (`lib/doc.ts`): theme, brand, and pages made of sections.
-- Each site stores a **draft** and a **published** copy. Editing autosaves the draft; Publish copies it live.
-- `components/site/site-view.tsx` renders a site. The editor preview and the public page use the same renderer.
-- Public sites are served at `/s/<name>`. Set `ROOT_DOMAIN` to also serve `<name>.<root-domain>` (see below).
-- Auth is email + password (PBKDF2, hashed session tokens, httpOnly cookie), stored in D1.
-
-## Local development
-
+## Develop
 ```bash
+cp .env.example .env.local   # SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY
 npm install
-npm run db:migrate:local     # creates the local D1 database
-npm run dev                  # http://localhost:3000
+npm run dev
 ```
+Schema lives in `supabase/migrations/` (apply with the Supabase CLI or dashboard).
 
-## Deploying to Cloudflare
+## Deploy (Cloudflare Workers Builds)
+- Build command: `npm run build:cf` (or `npx opennextjs-cloudflare build`)
+- Deploy command: `npx opennextjs-cloudflare deploy`
+- Worker vars (`wrangler.jsonc`): `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `ROOT_DOMAIN` (set when wildcard subdomains are available).
 
-```bash
-npx wrangler d1 create sparksite-db      # copy the database_id into wrangler.jsonc
-npm run db:migrate:remote
-npm run deploy
-```
+## Supabase Auth settings
+Set **Site URL** to the production URL and add `<url>/auth/confirm` to the redirect allow-list. For real signups configure custom SMTP
+(the default sender only emails team members and is heavily rate-limited).
 
-Or connect this repo under Workers & Pages → Create → Import a repository, with:
-
-- Build command: `npx opennextjs-cloudflare build`
-- Deploy command: `npx wrangler d1 migrations apply sparksite-db --remote && npx opennextjs-cloudflare deploy`
-
-### Subdomains per site
-
-Workers on `*.workers.dev` cannot serve wildcard subdomains, so sites live at `/s/<name>` until you attach a domain.
-With your own domain: add a wildcard route (`*.example.com/*`) to the Worker, add a proxied wildcard DNS record,
-and set `ROOT_DOMAIN` to `example.com` in `wrangler.jsonc`.
+## URLs
+- Pages: `/s/<site>/<page>`; articles: `/s/<site>/<category>/<article>`; with `ROOT_DOMAIN`, `<site>.<root>/<category>/<article>`.

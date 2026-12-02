@@ -5,6 +5,7 @@ import {
 import { list, resolveProps, str, type Block } from '@/lib/blocks';
 import { safeImage, safeUrl, type Page, type SiteDoc } from '@/lib/doc';
 import { readableOn, themeStyle } from '@/lib/themes';
+import { articleHref, coverSrc, type ArticleCard } from '@/lib/articles';
 import { ContactForm } from './contact-form';
 import { SiteHeaderBar } from './site-header';
 
@@ -18,6 +19,10 @@ export interface SiteViewProps {
   siteId: string;
   /** '' when served from a subdomain, '/s/name' when served by path. */
   basePath: string;
+  /** Published articles (newest first) used by Articles blocks. */
+  articles?: ArticleCard[];
+  /** Replaces the page sections (used for article and category pages). */
+  content?: React.ReactNode;
   /** Editor mode: blocks are selectable and the contact form is inert. */
   editor?: { selectedId: string | null; onSelect: (id: string) => void };
 }
@@ -254,6 +259,40 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
           </div>
         </div>
       );
+    case 'articles': {
+      const all = (view.articles ?? []).filter((a) => !str(p.category) || a.category_slug === str(p.category));
+      const count = Math.min(12, Math.max(1, Number(str(p.count, '6')) || 6));
+      const items = all.slice(0, count);
+      const layout = str(p.layout, 'grid');
+      if (items.length === 0 && !view.editor) return null;
+      const fmt = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+      return (
+        <div className="sp-section">
+          <div className="sp-wrap">
+            <Heading eyebrow={str(p.eyebrow)} heading={str(p.heading)} lede={str(p.subheading)} />
+            {items.length === 0 ? (
+              <p className="sp-lede">Articles you publish will appear here.</p>
+            ) : (
+              <div className="sp-articles" data-layout={layout}>
+                {items.map((a, i) => (
+                  <a className="sp-article-card" key={a.category_slug + a.slug} href={articleHref(view.basePath, a)} data-lead={layout === 'featured' && i === 0}>
+                    <div className="sp-media">
+                      {coverSrc(a.cover_url) ? <img src={coverSrc(a.cover_url)} alt={a.cover_alt} loading="lazy" /> : <Placeholder i={i} />}
+                    </div>
+                    <div className="sp-article-body">
+                      <span className="sp-eyebrow">{a.category_name}</span>
+                      <h3>{a.title}</h3>
+                      {a.excerpt ? <p>{a.excerpt}</p> : null}
+                      <span className="sp-meta">{[a.author_name, fmt(a.published_at), `${a.read_minutes} min read`].filter(Boolean).join(' · ')}</span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      );
+    }
     default:
       return null;
   }
@@ -284,14 +323,15 @@ export function SiteView(view: SiteViewProps) {
         radius={t.radius}
       />
       <main>
-        {page.sections.length === 0 ? (
+        {view.content ?? null}
+        {!view.content && page.sections.length === 0 ? (
           <div className="sp-section">
             <div className="sp-wrap sp-center">
               <p className="sp-lede" style={{ margin: '0 auto' }}>This page is empty. Add a section from the left panel.</p>
             </div>
           </div>
         ) : null}
-        {page.sections.map((block) => {
+        {(view.content ? [] : page.sections).map((block) => {
           const anchor = seen.has(block.type) ? undefined : block.type;
           seen.add(block.type);
           const props = resolveProps(block);
