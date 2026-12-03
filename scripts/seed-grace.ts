@@ -8,7 +8,7 @@ if (!email) throw new Error('usage: seed-grace <user email>');
 const q = (s: string) => `$q$${s}$q$`;
 const doc: any = buildTemplate('comic-universe', 'Grace');
 doc.theme = THEME_PRESETS.find((t) => t.preset === 'grace');
-doc.brand.logoUrl = '/grace/hero-wide.webp';
+doc.brand.logoUrl = '/grace/logo.webp';
 doc.seo = { tagline: 'Stories, origins and lore from the world of Grace.', ogImage: '/grace/og.jpg', locale: 'en-GB' };
 const home = doc.pages[0];
 home.description = 'Grace: stories, origins and lore.';
