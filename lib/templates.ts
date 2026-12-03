@@ -88,6 +88,10 @@ export function buildTemplate(id: string, siteName: string): SiteDoc {
         ...base,
         brand: { ...base.brand, logoUrl: '/ace-antagonists/logo.webp', ctaLabel: 'Subscribe', ctaHref: '#contact' },
         theme: preset('villain'),
+        footerLogos: [
+          { src: '/ace-antagonists/sparkthunder.webp', alt: 'Sparkthunder', href: 'https://sparkthunder.com' },
+          { src: '/ace-antagonists/knightverge.webp', alt: 'Knightverge', href: 'https://knightverge.com' },
+        ],
         seo: { tagline: 'Villains, origins, lore and rankings from the first comic universe.', ogImage: '/ace-antagonists/og.jpg', locale: 'en-GB' },
         pages: [
           page('', 'Home', [

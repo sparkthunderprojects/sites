@@ -15,8 +15,15 @@ export interface SiteDoc {
   brand: { name: string; logoUrl: string; ctaLabel: string; ctaHref: string };
   theme: Theme;
   footerText: string;
+  footerLogos?: FooterLogo[];
   pages: Page[];
   seo?: SiteSeo;
+}
+
+export interface FooterLogo {
+  src: string;
+  alt: string;
+  href: string;
 }
 
 export interface SiteSeo {
@@ -72,6 +79,10 @@ export const docSchema = z
       radius: z.enum(['sharp', 'soft', 'round']),
     }),
     footerText: z.string().max(300),
+    footerLogos: z
+      .array(z.object({ src: z.string().max(500), alt: z.string().max(80), href: z.string().max(300) }))
+      .max(6)
+      .optional(),
     pages: z.array(pageSchema).min(1).max(20),
     seo: z
       .object({

@@ -360,6 +360,17 @@ export function SiteView(view: SiteViewProps) {
         })}
       </main>
       <footer className="sp-footer">
+        {doc.footerLogos?.length ? (
+          <div className="sp-wrap sp-footer-logos">
+            {doc.footerLogos.map((l) =>
+              safeImage(l.src) ? (
+                <a key={l.href + l.src} href={safeUrl(l.href)} target="_blank" rel="noopener" aria-label={l.alt}>
+                  <img src={safeImage(l.src)} alt={l.alt} loading="lazy" decoding="async" />
+                </a>
+              ) : null,
+            )}
+          </div>
+        ) : null}
         <div className="sp-wrap">
           <span>{doc.footerText}</span>
           <nav aria-label="Footer">
