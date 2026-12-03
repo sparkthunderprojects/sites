@@ -100,6 +100,8 @@ export function buildTemplate(id: string, siteName: string): SiteDoc {
               style: 'banner',
               imageUrl: '/ace-antagonists/hero.webp',
               imageAlt: 'Ace Antagonists logo: a chrome double-A emblem with a red blade streak',
+              credit: 'From the mind of',
+              creditName: 'Waheed',
               align: 'center',
             }),
             block('articles', { eyebrow: 'Latest', heading: 'Latest from the universe', layout: 'featured', count: '6' }),

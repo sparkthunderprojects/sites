@@ -114,6 +114,8 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
         ],
       },
       { key: 'imageUrl', label: 'Background image URL', kind: 'image', placeholder: 'https://…' },
+      { key: 'credit', label: 'Banner credit line (small)', kind: 'text' },
+      { key: 'creditName', label: 'Banner credit name', kind: 'text' },
     ],
   },
   features: {
