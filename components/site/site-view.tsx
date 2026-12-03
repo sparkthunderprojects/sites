@@ -91,8 +91,8 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
       const bg = style === 'image' && img ? { backgroundImage: `url("${img.replace(/["'()\\\s]/g, encodeURIComponent)}")` } : undefined;
       return (
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
+          {style === 'banner' && img ? <img className="sp-banner" src={img} alt={str(p.imageAlt, view.doc.brand.name)} width={1536} height={1024} fetchPriority="high" /> : null}
           <div className="sp-wrap">
-            {style === 'banner' && img ? <img className="sp-banner" src={img} alt={str(p.imageAlt, view.doc.brand.name)} width={1536} height={1024} fetchPriority="high" /> : null}
             {str(p.eyebrow) ? <span className="sp-eyebrow">{str(p.eyebrow)}</span> : null}
             <h1>{str(p.heading)}</h1>
             {str(p.subheading) ? <p className="sp-lede">{str(p.subheading)}</p> : null}
