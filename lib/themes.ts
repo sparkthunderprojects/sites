@@ -46,6 +46,7 @@ export const THEME_PRESETS: Theme[] = [
   { preset: 'coral-pop', primary: '#ff5a4f', accent: '#ffd23f', background: '#fffaf5', foreground: '#1d1a2f', headingFont: 'sora', bodyFont: 'manrope', radius: 'round' },
   { preset: 'ocean', primary: '#0b5fa5', accent: '#7fd6e8', background: '#f3f8fb', foreground: '#0d2233', headingFont: 'lora', bodyFont: 'inter', radius: 'soft' },
   { preset: 'villain', primary: '#e11d2e', accent: '#c9ced6', background: '#08080a', foreground: '#f2f3f5', headingFont: 'sora', bodyFont: 'inter', radius: 'sharp' },
+  { preset: 'grace', primary: '#e0087f', accent: '#ffffff', background: '#050505', foreground: '#f5f2f4', headingFont: 'space-grotesk', bodyFont: 'inter', radius: 'sharp' },
   { preset: 'editorial', primary: '#231e1b', accent: '#a65973', background: '#fbf9f6', foreground: '#231e1b', headingFont: 'playfair', bodyFont: 'inter', radius: 'sharp' },
 ];
 
@@ -58,6 +59,7 @@ export const PRESET_LABELS: Record<string, string> = {
   ocean: 'Ocean',
   editorial: 'Editorial',
   villain: 'Villain',
+  grace: 'Grace',
 };
 
 export function themeStyle(t: Theme): Record<string, string> {

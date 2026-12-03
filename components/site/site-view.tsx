@@ -93,7 +93,7 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
           {style === 'banner' && img ? (
             <div className="sp-banner-wrap">
-              <img className="sp-banner" src={img} alt={str(p.imageAlt, view.doc.brand.name)} width={2400} height={1160} fetchPriority="high" />
+              <img className="sp-banner" src={img} alt={str(p.imageAlt, view.doc.brand.name)} width={Number(str(p.imageWidth)) || 2400} height={Number(str(p.imageHeight)) || 1160} fetchPriority="high" />
               {str(p.creditName) ? (
                 <div className="sp-credit">
                   {str(p.credit) ? <span>{str(p.credit)}</span> : null}
