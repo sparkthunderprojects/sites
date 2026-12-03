@@ -10,6 +10,8 @@ export interface ArticleCard {
   cover_url: string;
   cover_alt: string;
   author_name: string;
+  author_bio?: string;
+  no_index?: boolean;
   tags: string[];
   read_minutes: number;
   published_at: string;
@@ -18,10 +20,11 @@ export interface ArticleCard {
 
 export interface ArticleFull extends ArticleCard {
   body: string;
-  author_bio: string;
   faqs: { q: string; a: string }[];
   seo_title: string;
   seo_description: string;
+  canonical_url: string;
+  no_index: boolean;
 }
 
 export const articleHref = (basePath: string, c: Pick<ArticleCard, 'category_slug' | 'slug'>) =>

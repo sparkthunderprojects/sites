@@ -22,6 +22,8 @@ const input = z.object({
   faqs: z.string().max(12000),
   seoTitle: z.string().trim().max(120),
   seoDescription: z.string().trim().max(200, 'Meta description is too long (200 max).'),
+  canonicalUrl: z.string().trim().max(500).refine((u) => u === '' || /^https:\/\/[^\s]+$/.test(u), 'Canonical URL must start with https://'),
+  noIndex: z.boolean(),
   status: z.enum(['draft', 'published']),
 });
 export type ArticleInput = z.infer<typeof input>;
@@ -69,6 +71,8 @@ export async function saveArticle(siteId: string, articleId: string | null, raw:
     faqs: parseFaqs(v.faqs),
     seo_title: v.seoTitle,
     seo_description: v.seoDescription,
+    canonical_url: v.canonicalUrl,
+    no_index: v.noIndex,
     read_minutes: readingMinutes(v.body),
     status: v.status,
   };

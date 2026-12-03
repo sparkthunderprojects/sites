@@ -24,7 +24,7 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
 
   let initial: ArticleInput = {
     title: '', slug: '', category: '', excerpt: '', body: '', coverUrl: '', coverAlt: '', authorName: '', authorBio: '',
-    tags: '', faqs: '', seoTitle: '', seoDescription: '', status: 'draft',
+    tags: '', faqs: '', seoTitle: '', seoDescription: '', canonicalUrl: '', noIndex: false, status: 'draft',
   };
   const isNew = articleId === 'new';
   if (!isNew) {
@@ -33,7 +33,7 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
     initial = {
       title: a.title, slug: a.slug, category: (a.site_categories as { name: string } | null)?.name ?? '', excerpt: a.excerpt, body: a.body,
       coverUrl: a.cover_url, coverAlt: a.cover_alt, authorName: a.author_name, authorBio: a.author_bio, tags: (a.tags as string[]).join(', '),
-      faqs: faqsToText(a.faqs as { q: string; a: string }[]), seoTitle: a.seo_title, seoDescription: a.seo_description, status: a.status as 'draft' | 'published',
+      faqs: faqsToText(a.faqs as { q: string; a: string }[]), seoTitle: a.seo_title, seoDescription: a.seo_description, canonicalUrl: a.canonical_url ?? '', noIndex: !!a.no_index, status: a.status as 'draft' | 'published',
     };
   }
   const root = await rootDomain();

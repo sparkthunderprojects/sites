@@ -16,6 +16,18 @@ export interface SiteDoc {
   theme: Theme;
   footerText: string;
   pages: Page[];
+  seo?: SiteSeo;
+}
+
+export interface SiteSeo {
+  tagline?: string;
+  ogImage?: string;
+  twitter?: string; // handle without @
+  locale?: string; // BCP-47, e.g. en-GB
+  sameAs?: string[];
+  googleVerification?: string;
+  bingVerification?: string;
+  noindex?: boolean;
 }
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
@@ -61,6 +73,18 @@ export const docSchema = z
     }),
     footerText: z.string().max(300),
     pages: z.array(pageSchema).min(1).max(20),
+    seo: z
+      .object({
+        tagline: z.string().max(120).optional(),
+        ogImage: z.string().max(500).optional(),
+        twitter: z.string().regex(/^[A-Za-z0-9_]{0,15}$/).optional(),
+        locale: z.string().regex(/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})?$/).optional(),
+        sameAs: z.array(z.string().regex(/^https:\/\/[^\s]+$/).max(300)).max(10).optional(),
+        googleVerification: z.string().regex(/^[A-Za-z0-9_-]{0,120}$/).optional(),
+        bingVerification: z.string().regex(/^[A-Za-z0-9_-]{0,120}$/).optional(),
+        noindex: z.boolean().optional(),
+      })
+      .optional(),
   })
   .superRefine((doc, ctx) => {
     if (doc.pages[0].slug !== '') {

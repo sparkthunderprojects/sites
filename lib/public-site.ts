@@ -3,13 +3,13 @@ import { createAnonClient } from '@/lib/supabase/server';
 import { parseDoc, type SiteDoc } from '@/lib/doc';
 import type { ArticleCard, ArticleFull } from '@/lib/articles';
 
-export const loadSite = cache(async (subdomain: string): Promise<{ id: string; doc: SiteDoc } | null> => {
+export const loadSite = cache(async (subdomain: string): Promise<{ id: string; doc: SiteDoc; publishedAt: string } | null> => {
   const supabase = await createAnonClient();
   const { data } = await supabase.rpc('get_published_site', { p_subdomain: subdomain });
   const row = Array.isArray(data) ? data[0] : null;
   if (!row) return null;
   const doc = parseDoc(row.doc);
-  return doc ? { id: row.id, doc } : null;
+  return doc ? { id: row.id, doc, publishedAt: row.published_at } : null;
 });
 
 export const loadArticles = cache(async (subdomain: string): Promise<ArticleCard[]> => {

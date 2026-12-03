@@ -8,7 +8,8 @@ export async function GET(_: Request, { params }: { params: Promise<{ subdomain:
   const site = await loadSite(subdomain);
   if (!site) return new Response('Not found', { status: 404 });
   const { base } = await siteBase(subdomain);
-  return new Response(`User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`, {
-    headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' },
-  });
+  const body = site.doc.seo?.noindex
+    ? 'User-agent: *\nDisallow: /\n'
+    : `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`;
+  return new Response(body, { headers: { 'content-type': 'text/plain; charset=utf-8', 'cache-control': 'public, max-age=300' } });
 }

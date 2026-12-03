@@ -28,12 +28,33 @@ function inline(text: string, key: string): ReactNode[] {
   return out;
 }
 
+export const headingId = (s: string) =>
+  s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60);
+
+/** h2/h3 headings of a Markdown body, with the same de-duplicated ids the renderer uses. */
+export function extractHeadings(source: string): { id: string; text: string; level: 2 | 3 }[] {
+  const seen = new Map<string, number>();
+  const out: { id: string; text: string; level: 2 | 3 }[] = [];
+  for (const line of source.replace(/\r\n/g, '\n').split('\n')) {
+    const h = line.match(/^(#{1,2})\s+(.+)$/);
+    if (!h) continue;
+    const text = h[2].replace(/[*`]|\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+    let id = headingId(text) || 'section';
+    const n = seen.get(id) ?? 0;
+    seen.set(id, n + 1);
+    if (n) id = `${id}-${n + 1}`;
+    out.push({ id, text, level: h[1].length === 1 ? 2 : 3 });
+  }
+  return out;
+}
+
 export function Markdown({ source, basePath = '' }: { source: string; basePath?: string }) {
   const lines = source.replace(/\r\n/g, '\n').split('\n');
   const nodes: ReactNode[] = [];
   let i = 0;
   let n = 0;
   const key = () => `b${n++}`;
+  const seenIds = new Map<string, number>();
 
   while (i < lines.length) {
     const line = lines[i];
@@ -44,7 +65,15 @@ export function Markdown({ source, basePath = '' }: { source: string; basePath?:
       // Article title is the page h1, so body headings start at h2.
       const level = Math.min(4, Math.max(2, h[1].length + 1));
       const Tag = `h${level}` as 'h2' | 'h3' | 'h4';
-      nodes.push(<Tag key={key()}>{inline(h[2], `h${n}`)}</Tag>);
+      const plain = h[2].replace(/[*`]|\[([^\]]+)\]\([^)]*\)/g, '$1').trim();
+      let id: string | undefined;
+      if (level <= 3) {
+        id = headingId(plain) || 'section';
+        const seen = seenIds.get(id) ?? 0;
+        seenIds.set(id, seen + 1);
+        if (seen) id = `${id}-${seen + 1}`;
+      }
+      nodes.push(<Tag key={key()} id={id}>{inline(h[2], `h${n}`)}</Tag>);
       i++;
       continue;
     }

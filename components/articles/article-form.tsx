@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { parseMarkdownFile, slugifyArticle } from '@/lib/articles';
 import { Markdown } from '@/lib/markdown';
+import { auditArticle } from '@/lib/seo-audit';
 
 export interface ArticleFormProps {
   siteId: string;
@@ -73,6 +74,7 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
     setMsg({ kind: 'ok', text: 'Imported. Check the details, then save.' });
   };
 
+  const audit = auditArticle({ ...v, slug: v.slug || slugifyArticle(v.title) });
   const slug = v.slug || slugifyArticle(v.title);
   const catSlug = slugifyArticle(v.category) || 'category';
   const path = `/${catSlug}/${slug || 'article-address'}`;
@@ -180,6 +182,26 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
           <div className="space-y-2">
             <div className="flex items-center justify-between"><Label htmlFor="a-sd">Meta description</Label><Counter value={v.seoDescription || v.excerpt} max={160} min={70} /></div>
             <Textarea id="a-sd" rows={3} value={v.seoDescription} maxLength={200} placeholder={v.excerpt} onChange={(e) => set('seoDescription', e.target.value)} />
+          </div>
+        </div>
+
+        <div className="space-y-3 rounded-2xl border border-border bg-card p-5">
+          <div className="flex items-center justify-between">
+            <p className="text-sm font-semibold">SEO score</p>
+            <span className={`text-lg font-semibold ${audit.score >= 80 ? 'text-emerald-600' : audit.score >= 55 ? 'text-amber-600' : 'text-destructive'}`}>{audit.score}/100</span>
+          </div>
+          <ul className="space-y-1.5">
+            {audit.checks.map((c) => (
+              <li key={c.label} className="text-xs">
+                <span className={c.ok ? 'text-emerald-600' : 'text-muted-foreground'}>{c.ok ? '✓' : '○'} {c.label}</span>
+                {!c.ok ? <span className="block pl-4 text-muted-foreground/80">{c.hint}</span> : null}
+              </li>
+            ))}
+          </ul>
+          <div className="space-y-2 border-t border-border pt-3">
+            <Label htmlFor="a-canon">Canonical URL <span className="font-normal text-muted-foreground">only if this republishes content from elsewhere</span></Label>
+            <Input id="a-canon" value={v.canonicalUrl} maxLength={500} placeholder="https://…" onChange={(e) => set('canonicalUrl', e.target.value)} />
+            <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={v.noIndex} onChange={(e) => set('noIndex', e.target.checked)} /> Hide this article from search engines (noindex)</label>
           </div>
         </div>
 

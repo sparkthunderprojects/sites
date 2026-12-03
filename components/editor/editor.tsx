@@ -334,6 +334,44 @@ function SitePanel({
       </div>
 
       <div className="space-y-3 border-t border-border pt-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Search &amp; social</p>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Tagline (home page title and description fallback)</Label>
+          <Input className="h-9 text-sm" maxLength={120} value={doc.seo?.tagline ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, tagline: e.target.value }; })} />
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Social share image URL (1200×630)</Label>
+          <Input className="h-9 text-sm" maxLength={500} placeholder="https://…" value={doc.seo?.ogImage ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, ogImage: e.target.value }; })} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">X / Twitter handle</Label>
+            <Input className="h-9 text-sm" maxLength={15} placeholder="yourbrand" value={doc.seo?.twitter ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, twitter: e.target.value.replace(/^@/, '') }; })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Language</Label>
+            <Input className="h-9 text-sm" maxLength={11} placeholder="en-GB" value={doc.seo?.locale ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, locale: e.target.value }; })} />
+          </div>
+        </div>
+        <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Social profiles (one https:// link per line)</Label>
+          <Textarea rows={3} className="text-sm" value={(doc.seo?.sameAs ?? []).join('\n')}
+            onChange={(e) => mutate((d) => { d.seo = { ...d.seo, sameAs: e.target.value.split('\n').map((x) => x.trim()).filter(Boolean).slice(0, 10) }; })} />
+        </div>
+        <div className="grid grid-cols-2 gap-2">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Google verification</Label>
+            <Input className="h-9 text-sm" maxLength={120} value={doc.seo?.googleVerification ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, googleVerification: e.target.value.trim() }; })} />
+          </div>
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Bing verification</Label>
+            <Input className="h-9 text-sm" maxLength={120} value={doc.seo?.bingVerification ?? ''} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, bingVerification: e.target.value.trim() }; })} />
+          </div>
+        </div>
+        <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={!!doc.seo?.noindex} onChange={(e) => mutate((d) => { d.seo = { ...d.seo, noindex: e.target.checked }; })} /> Hide the whole site from search engines</label>
+      </div>
+
+      <div className="space-y-3 border-t border-border pt-5">
         <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">Address</p>
         <div className="flex items-center gap-2">
           <Input className="h-9 text-sm" value={sub} onChange={(e) => { setSub(e.target.value.toLowerCase()); setMsg(null); }} />
