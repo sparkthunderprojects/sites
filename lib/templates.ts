@@ -102,7 +102,7 @@ export function buildTemplate(id: string, siteName: string): SiteDoc {
               primaryLabel: 'Read the latest',
               primaryHref: '#articles',
               style: 'banner',
-              imageUrl: '/ace-antagonists/hero-wide.webp',
+              imageUrl: '/ace-antagonists/hero-wide-2.webp',
               imageAlt: 'Ace Antagonists logo: a chrome double-A emblem with a red blade streak',
               credit: 'From the mind of',
               creditName: 'Waheed',
