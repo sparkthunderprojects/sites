@@ -110,6 +110,7 @@ export const BLOCKS: Record<BlockType, BlockDef> = {
           { value: 'plain', label: 'Plain' },
           { value: 'gradient', label: 'Soft gradient' },
           { value: 'image', label: 'Image' },
+          { value: 'banner', label: 'Banner (image shown whole)' },
         ],
       },
       { key: 'imageUrl', label: 'Background image URL', kind: 'image', placeholder: 'https://…' },

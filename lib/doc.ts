@@ -134,7 +134,7 @@ export function safeUrl(raw: string | undefined): string {
 
 export function safeImage(raw: string | undefined): string {
   const v = (raw ?? '').trim();
-  return /^https?:\/\//i.test(v) ? v : '';
+  return /^https?:\/\//i.test(v) || (v.startsWith('/') && !v.startsWith('//')) ? v : '';
 }
 
 export const RESERVED_SUBDOMAINS = new Set([

@@ -14,6 +14,7 @@ export const TEMPLATES: TemplateMeta[] = [
   { id: 'studio', name: 'Creative studio', blurb: 'A portfolio for designers, photographers and makers.' },
   { id: 'local', name: 'Local business', blurb: 'Services, story and a way to get in touch.' },
   { id: 'petty-society', name: 'Editorial magazine', blurb: 'Magazine homepage with articles, categories and SEO. Comes with the Petty Society stories.' },
+  { id: 'comic-universe', name: 'Comic universe', blurb: 'Dark, bold fan-universe site with a banner hero, villains, origins and rankings.' },
   { id: 'blank', name: 'Blank', blurb: 'Start from nothing and add your own sections.' },
 ];
 
@@ -79,6 +80,42 @@ export function buildTemplate(id: string, siteName: string): SiteDoc {
               heading: `About ${siteName}`,
               body: 'We tell stories about beauty: the craft, the culture and the people who make it. Change this text in the editor.',
             }),
+          ], true, `About ${siteName}.`),
+        ],
+      };
+    case 'comic-universe':
+      return {
+        ...base,
+        brand: { ...base.brand, logoUrl: '/ace-antagonists/logo.webp', ctaLabel: 'Subscribe', ctaHref: '#contact' },
+        theme: preset('villain'),
+        seo: { tagline: 'Villains, origins, lore and rankings from the first comic universe.', ogImage: '/ace-antagonists/og.jpg', locale: 'en-GB' },
+        pages: [
+          page('', 'Home', [
+            block('hero', {
+              eyebrow: 'The first comic universe',
+              heading: 'Every great story needs a great villain.',
+              subheading: 'Origins, rivalries, lore and rankings of the antagonists who run the universe.',
+              primaryLabel: 'Read the latest',
+              primaryHref: '#articles',
+              style: 'banner',
+              imageUrl: '/ace-antagonists/hero.webp',
+              imageAlt: 'Ace Antagonists logo: a chrome double-A emblem with a red blade streak',
+              align: 'center',
+            }),
+            block('articles', { eyebrow: 'Latest', heading: 'Latest from the universe', layout: 'featured', count: '6' }),
+            block('features', {
+              eyebrow: 'Inside Ace Antagonists',
+              heading: 'Everything on the villains',
+              items: [
+                { icon: 'Sparkles', title: 'Villains', text: 'Deep profiles of the antagonists, their powers and their plans.' },
+                { icon: 'Sparkles', title: 'Origins & lore', text: 'How they began, who they fought and how the universe fits together.' },
+                { icon: 'Sparkles', title: 'Rankings', text: 'The strongest, the smartest and the most dangerous, argued out.' },
+              ],
+            }),
+            block('contact', { heading: 'Stay in the loop', text: 'Send us a theory, a story idea or a hello.', buttonLabel: 'Send' }),
+          ], true, `${siteName}: villains, origins, lore and rankings from the first comic universe.`),
+          page('about', 'About', [
+            block('text', { eyebrow: 'About', heading: `About ${siteName}`, body: 'The home of the first comic universe\u2019s antagonists. Change this text in the editor.' }),
           ], true, `About ${siteName}.`),
         ],
       };

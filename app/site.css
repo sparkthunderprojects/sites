@@ -102,6 +102,11 @@
 .sp-hero[data-style='image'] .sp-lede { color: rgba(255,255,255,0.85); }
 .sp-hero[data-style='image'] .sp-eyebrow { color: var(--s-accent); }
 .sp-hero .sp-wrap { position: relative; z-index: 1; }
+.sp-hero[data-style='banner'] { padding: 24px 0 72px; text-align: center; }
+.sp-hero[data-style='banner'] .sp-banner { display: block; width: 100%; max-width: 960px; height: auto; margin: 0 auto 8px; }
+.sp-hero[data-style='banner'] h1 { max-width: 22ch; margin-left: auto; margin-right: auto; font-size: clamp(30px, 5cqw, 54px); }
+.sp-hero[data-style='banner'] .sp-lede { margin-left: auto; margin-right: auto; }
+.sp-hero[data-style='banner'] .sp-actions { justify-content: center; }
 .sp-hero h1 { font-size: clamp(38px, 7.6cqw, 82px); max-width: 16ch; font-weight: 600; line-height: 1.02; letter-spacing: -0.025em; white-space: pre-line; }
 .sp-hero .sp-lede { font-size: clamp(17px, 2.1cqw, 21px); max-width: 52ch; }
 .sp-hero[data-align='center'] { text-align: center; }
