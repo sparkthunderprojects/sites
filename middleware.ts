@@ -12,7 +12,7 @@ async function subdomainForHost(host: string): Promise<string | null> {
   try {
     const res = await fetch(`${url}/rest/v1/rpc/site_for_domain`, {
       method: 'POST',
-      headers: { apikey: key, 'content-type': 'application/json' },
+      headers: { apikey: key, 'content-type': 'application/json', 'content-profile': 'sparksite' },
       body: JSON.stringify({ p_host: host }),
     });
     const sub = res.ok ? ((await res.json()) as string | null) : null;
@@ -69,6 +69,7 @@ export async function middleware(req: NextRequest) {
 
   let res = NextResponse.next({ request: req });
   const supabase = createServerClient(url, key, {
+    db: { schema: 'sparksite' },
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll(list) {

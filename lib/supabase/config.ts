@@ -1,5 +1,8 @@
 import { getCloudflareContext } from '@opennextjs/cloudflare';
 
+/** Sparksite lives in its own schema inside the shared Supabase project. */
+export const DB_SCHEMA = 'sparksite';
+
 /** Supabase URL and publishable (public) key. Read from process.env, falling back to Worker vars. */
 export async function supabaseConfig(): Promise<{ url: string; key: string }> {
   let url = process.env.SUPABASE_URL;
