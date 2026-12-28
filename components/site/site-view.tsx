@@ -6,6 +6,7 @@ import { list, resolveProps, str, type Block } from '@/lib/blocks';
 import { safeImage, safeUrl, type Page, type SiteDoc } from '@/lib/doc';
 import { readableOn, themeStyle } from '@/lib/themes';
 import { articleHref, coverSrc, type ArticleCard } from '@/lib/articles';
+import { SUBVERSES } from '@/lib/subverses';
 import { HeroCarousel } from './hero-carousel';
 import { ContactForm } from './contact-form';
 import { SiteHeaderBar } from './site-header';
@@ -378,6 +379,7 @@ export function SiteView(view: SiteViewProps) {
         links={links}
         cta={doc.brand.ctaLabel ? { label: doc.brand.ctaLabel, href: resolveHref(doc.brand.ctaHref, basePath) } : undefined}
         radius={t.radius}
+        subverses={t.preset === 'slayerverse' ? SUBVERSES : undefined}
       />
       <main>
         {view.content ?? null}

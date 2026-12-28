@@ -156,3 +156,21 @@
 .sp-tagline { font-family: Oswald, sans-serif; font-weight: 600; font-size: clamp(18px, 2.6vw, 40px); letter-spacing: .28em; text-transform: uppercase; text-align: center; color: #fff; text-shadow: 0 2px 14px #000; }
 .sp-title img { display: block; width: min(62%, 1000px); height: auto; }
 @container site (max-width: 767px) { .sp-title-stack { height: 100%; padding-bottom: 48px; } .sp-title img { width: 90%; } }
+
+/* Universe switcher in the header. */
+[data-preset='slayerverse'] .sp-switch { position: relative; align-self: stretch; display: flex; flex: none; }
+[data-preset='slayerverse'] button.sp-brand { border: 0; cursor: pointer; color: inherit; position: relative; background-position: 18px 50%, 0 0; }
+[data-preset='slayerverse'] button.sp-brand:hover, [data-preset='slayerverse'] button.sp-brand[aria-expanded='true'] { filter: brightness(1.25); }
+.sp-switch-chev { position: absolute; right: 32px; top: 50%; margin-top: -9px; transition: transform .2s; color: rgba(255,255,255,.75); }
+[aria-expanded='true'] > .sp-switch-chev { transform: rotate(180deg); }
+.sp-verses { position: absolute; left: 8px; top: calc(100% + 6px); z-index: 40; width: min(22rem, calc(100vw - 16px)); border: 1px solid rgba(255,255,255,.12); border-radius: 8px; background: #161a22; box-shadow: 0 24px 60px rgba(0,0,0,.65); color: #fff; }
+.sp-verses p { margin: 0; padding: 16px 20px 4px; font-family: Oswald, sans-serif; font-size: 12px; letter-spacing: .25em; text-transform: uppercase; color: rgba(255,255,255,.55); }
+.sp-verses ul { list-style: none; margin: 0; padding: 8px; }
+.sp-verses li > * { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 12px; border-radius: 6px; text-decoration: none; color: inherit; }
+.sp-verses a:hover { background: rgba(255,255,255,.07); }
+.sp-verses img { width: 150px; height: auto; }
+.sp-verses strong { font-family: Cinzel, serif; font-weight: 900; font-size: 16px; text-transform: uppercase; letter-spacing: .02em; }
+.sp-verses [aria-disabled='true'] strong { opacity: .6; }
+.sp-verses em { font-style: normal; font-family: Oswald, sans-serif; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap; padding: 3px 7px; border-radius: 4px; background: rgba(255,255,255,.1); color: rgba(255,255,255,.7); }
+.sp-verses a[aria-current] em { background: rgba(213,27,35,.28); color: #ff8a90; }
+@container site (max-width: 680px) { [data-preset='slayerverse'] button.sp-brand { background-size: auto 36px, auto; background-position: 12px 50%, 0 0; } .sp-switch-chev { right: 30px; } }

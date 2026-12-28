@@ -2,6 +2,8 @@
 
 import { useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import type { Subverse } from '@/lib/subverses';
+import { SubverseMenu } from './subverse-menu';
 
 export interface NavLink {
   label: string;
@@ -16,6 +18,7 @@ export function SiteHeaderBar({
   links,
   cta,
   radius,
+  subverses,
 }: {
   brand: string;
   logoUrl: string;
@@ -23,15 +26,20 @@ export function SiteHeaderBar({
   links: NavLink[];
   cta?: { label: string; href: string };
   radius: string;
+  subverses?: Subverse[];
 }) {
   const [open, setOpen] = useState(false);
   return (
     <header className="sp-header">
       <div className="sp-wrap">
-        <a className="sp-brand" href={homeHref}>
-          {logoUrl ? <img src={logoUrl} alt="" /> : null}
-          <span>{brand}</span>
-        </a>
+        {subverses ? (
+          <SubverseMenu brand={brand} homeHref={homeHref} items={subverses} />
+        ) : (
+          <a className="sp-brand" href={homeHref}>
+            {logoUrl ? <img src={logoUrl} alt="" /> : null}
+            <span>{brand}</span>
+          </a>
+        )}
         <button
           type="button"
           className="sp-burger"
