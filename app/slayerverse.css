@@ -101,3 +101,8 @@
 /* The banner already shows the title as the logo: keep the h1 for search engines and screen readers only. */
 [data-preset='slayerverse'] .sp-hero[data-style='banner'] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 [data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-wrap { margin-top: -3vw; }
+
+/* Character art is portrait: keep the face in view. */
+[data-preset='slayerverse'] [data-type='articles'] .sp-articles[data-layout='grid'] .sp-article-card { min-height: 520px; }
+[data-preset='slayerverse'] .sp-article-card .sp-media img { object-position: 50% 0; }
+[data-preset='slayerverse'] .sp-cover img { max-height: none; width: auto; max-width: 100%; height: min(70vh, 40rem); object-fit: contain; margin: 0 auto; }
