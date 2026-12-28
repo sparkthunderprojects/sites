@@ -14,7 +14,7 @@ function loadMammoth(): Promise<Mammoth> {
   if (w.mammoth) return Promise.resolve(w.mammoth);
   return new Promise((resolve, reject) => {
     const s = document.createElement('script');
-    s.src = '/vendor/mammoth.browser.min.js';
+    s.src = '/word/mammoth.browser.min.js';
     s.onload = () => (w.mammoth ? resolve(w.mammoth) : reject(new Error('Could not load Word support.')));
     s.onerror = () => reject(new Error('Could not load Word support.'));
     document.head.appendChild(s);
