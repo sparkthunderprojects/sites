@@ -18,7 +18,12 @@ export async function GET(_: Request, { params }: { params: Promise<{ subdomain:
   if (!site.doc.seo?.noindex) {
     const cats = new Map<string, string>();
     for (const a of articles) if (!cats.has(a.category_slug) || a.updated_at > cats.get(a.category_slug)!) cats.set(a.category_slug, a.updated_at);
-    for (const [slug, lastmod] of cats) urls.push({ loc: `${base}/${slug}`, lastmod });
+    // A category can share its address with a page (e.g. /slayers); list it once, with the newer date.
+    for (const [slug, lastmod] of cats) {
+      const same = urls.find((u) => u.loc === `${base}/${slug}`);
+      if (!same) urls.push({ loc: `${base}/${slug}`, lastmod });
+      else if (!same.lastmod || Date.parse(lastmod) > Date.parse(same.lastmod)) same.lastmod = lastmod;
+    }
     for (const a of articles) {
       const img = coverSrc(a.cover_url);
       urls.push({ loc: `${base}/${a.category_slug}/${a.slug}`, lastmod: a.updated_at, images: img ? [{ loc: absolute(img, base), title: a.cover_alt || a.title }] : undefined });

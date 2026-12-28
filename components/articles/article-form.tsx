@@ -3,14 +3,18 @@
 import { useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { ExternalLink, FileUp, Trash2 } from 'lucide-react';
-import { deleteArticle, saveArticle, type ArticleInput } from '@/app/article-actions';
+import { deleteArticle, fetchGoogleDoc, saveArticle, type ArticleInput } from '@/app/article-actions';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { parseMarkdownFile, slugifyArticle } from '@/lib/articles';
+import { slugifyArticle } from '@/lib/articles';
 import { Markdown } from '@/lib/markdown';
 import { auditArticle } from '@/lib/seo-audit';
+import { htmlToMarkdown } from '@/lib/html-to-markdown';
+import { uploadImage, type MediaConfig } from '@/lib/supabase/browser';
+import { ImageField } from '@/components/admin/image-field';
+import { importFile, withImages, type Imported } from './importer';
 
 export interface ArticleFormProps {
   siteId: string;
@@ -18,6 +22,7 @@ export interface ArticleFormProps {
   initial: ArticleInput;
   categories: string[];
   liveBase: string;
+  media: MediaConfig;
 }
 
 function Counter({ value, max, min }: { value: string; max: number; min?: number }) {
@@ -26,7 +31,7 @@ function Counter({ value, max, min }: { value: string; max: number; min?: number
   return <span className={`text-xs ${bad ? 'text-destructive' : n >= (min ?? 0) ? 'text-muted-foreground' : 'text-amber-600'}`}>{n}/{max}</span>;
 }
 
-export function ArticleForm({ siteId, articleId, initial, categories, liveBase }: ArticleFormProps) {
+export function ArticleForm({ siteId, articleId, initial, categories, liveBase, media }: ArticleFormProps) {
   const router = useRouter();
   const [v, setV] = useState<ArticleInput>(initial);
   const [slugTouched, setSlugTouched] = useState(!!articleId);
@@ -56,22 +61,75 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
     });
   };
 
-  const onFile = async (f: File | undefined) => {
+  const [busy, setBusy] = useState(false);
+  const [gdoc, setGdoc] = useState('');
+  const bodyRef = useRef<HTMLTextAreaElement>(null);
+  const picRef = useRef<HTMLInputElement>(null);
+  const progress = (text: string) => setMsg({ kind: 'ok', text });
+
+  const apply = ({ meta, body, note }: Imported) => {
+    if (!body.trim()) throw new Error('Nothing readable was found in that document.');
+    setV((s) => {
+      const title = (meta.title || s.title).slice(0, 160);
+      // A first summary and picture descriptions help search; both can be edited.
+      const first = body.split('\n\n').find((b) => !/^(#|!|-|>|\d+\.)/.test(b) && b.trim());
+      const summary = (first ?? '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/[*`]/g, '').slice(0, 155);
+      const described = body.replace(/!\[\]\(/g, `![${title.replace(/[\[\]]/g, '')}](`);
+      return {
+        ...s,
+        body: described,
+        title,
+        excerpt: meta.excerpt || meta.description || s.excerpt || summary,
+        category: meta.category || s.category,
+        tags: meta.tags || s.tags,
+        authorName: meta.author || s.authorName,
+        coverUrl: meta.cover || meta.image || s.coverUrl || body.match(/!\[[^\]]*\]\((https:[^)\s]+)\)/)?.[1] || '',
+        slug: meta.slug ? slugifyArticle(meta.slug) : slugTouched ? s.slug : slugifyArticle(title),
+      };
+    });
+    setMsg({ kind: 'ok', text: `Imported.${note} Check the details, then save.` });
+  };
+
+  const runImport = async (job: () => Promise<Imported>) => {
+    if (v.body.trim() && !confirm('Replace the text already in the body?')) return;
+    setBusy(true);
+    try { apply(await job()); } catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Import failed.' }); }
+    setBusy(false);
+  };
+
+  const onFile = (f: File | undefined) => { if (f) void runImport(() => importFile(f, media, progress)); };
+
+  const fromGoogle = () => void runImport(async () => {
+    progress('Fetching the Google Doc…');
+    const res = await fetchGoogleDoc(gdoc.trim());
+    if (!res.ok) throw new Error(res.error);
+    return withImages(htmlToMarkdown(res.html), media, 'article', progress);
+  });
+
+  const insert = (text: string) => {
+    const at = bodyRef.current?.selectionStart ?? v.body.length;
+    setV((s) => ({ ...s, body: s.body.slice(0, at) + text + s.body.slice(at) }));
+  };
+
+  // Pasting formatted text (from Word, Google Docs or a web page) keeps its headings, bold, links and pictures.
+  const onPaste = (e: React.ClipboardEvent<HTMLTextAreaElement>) => {
+    const html = e.clipboardData.getData('text/html');
+    if (!html || !/<(h[1-6]|p|li|strong|b|em|i|a|img|table)[\s>]/i.test(html)) return;
+    e.preventDefault();
+    const c = htmlToMarkdown(html);
+    void withImages({ ...c, body: c.title ? `# ${c.title}\n\n${c.body}` : c.body }, media, 'pasted', progress)
+      .then((r) => { insert(r.body); setMsg({ kind: 'ok', text: `Pasted with formatting.${r.note}` }); });
+  };
+
+  const onPicture = async (f: File | undefined) => {
     if (!f) return;
-    if (f.size > 500_000) return setMsg({ kind: 'err', text: 'That file is too large (500 KB max).' });
-    const { meta, body } = parseMarkdownFile(await f.text());
-    setV((s) => ({
-      ...s,
-      body,
-      title: meta.title || s.title,
-      excerpt: meta.excerpt || meta.description || s.excerpt,
-      category: meta.category || s.category,
-      tags: meta.tags || s.tags,
-      authorName: meta.author || s.authorName,
-      coverUrl: meta.cover || meta.image || s.coverUrl,
-      slug: meta.slug ? slugifyArticle(meta.slug) : s.slug,
-    }));
-    setMsg({ kind: 'ok', text: 'Imported. Check the details, then save.' });
+    setBusy(true);
+    try {
+      const up = await uploadImage(media, f, f.name, 1600);
+      insert(`\n\n![${f.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ')}](${up.url})\n\n`);
+      progress('Picture added. Change the words in [ ] to describe it.');
+    } catch (e) { setMsg({ kind: 'err', text: e instanceof Error ? e.message : 'Upload failed.' }); }
+    setBusy(false);
   };
 
   const audit = auditArticle({ ...v, slug: v.slug || slugifyArticle(v.title) });
@@ -95,14 +153,20 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
           <div className="flex items-center justify-between">
             <Label>Body <span className="font-normal text-muted-foreground">Markdown</span></Label>
             <div className="flex items-center gap-1">
-              <input ref={fileRef} type="file" accept=".md,.markdown,.txt,text/markdown,text/plain" className="sr-only" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
-              <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={() => fileRef.current?.click()}><FileUp className="h-4 w-4" /> Upload .md</Button>
+              <input ref={fileRef} type="file" accept=".docx,.html,.htm,.md,.markdown,.txt" className="sr-only" onChange={(e) => { onFile(e.target.files?.[0]); e.target.value = ''; }} />
+              <Button type="button" variant="ghost" size="sm" className="gap-1.5" onClick={() => fileRef.current?.click()}><FileUp className="h-4 w-4" /> Upload Word / file</Button>
+              <input ref={picRef} type="file" accept="image/*" className="sr-only" onChange={(e) => { void onPicture(e.target.files?.[0]); e.target.value = ''; }} />
+              <Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => picRef.current?.click()}>Add picture</Button>
               <Button type="button" variant={tab === 'write' ? 'secondary' : 'ghost'} size="sm" onClick={() => setTab('write')}>Write</Button>
               <Button type="button" variant={tab === 'preview' ? 'secondary' : 'ghost'} size="sm" onClick={() => setTab('preview')}>Preview</Button>
             </div>
           </div>
+          <div className="flex gap-2">
+            <Input value={gdoc} onChange={(e) => setGdoc(e.target.value)} placeholder="Or paste a Google Docs link (shared with anyone with the link)" aria-label="Google Docs link" />
+            <Button type="button" variant="outline" disabled={busy || !gdoc.trim()} onClick={fromGoogle}>Import</Button>
+          </div>
           {tab === 'write' ? (
-            <Textarea value={v.body} onChange={(e) => set('body', e.target.value)} rows={26} className="font-mono text-sm leading-relaxed"
+            <Textarea ref={bodyRef} onPaste={onPaste} value={v.body} onChange={(e) => set('body', e.target.value)} rows={26} className="font-mono text-sm leading-relaxed"
               placeholder={'## A heading\n\nWrite in Markdown. **Bold**, *italic*, [links](https://example.com), > quotes, - lists.\n\n![Alt text](https://image-url.jpg "Optional caption")'} />
           ) : (
             <div className="sp-root min-h-[30rem] rounded-lg border border-border bg-white p-8" style={{ ['--s-heading' as string]: 'inherit' }}>
@@ -149,11 +213,7 @@ export function ArticleForm({ siteId, articleId, initial, categories, liveBase }
         </div>
 
         <div className="space-y-4 rounded-2xl border border-border bg-card p-5">
-          <div className="space-y-2">
-            <Label htmlFor="a-cover">Cover image URL</Label>
-            <Input id="a-cover" value={v.coverUrl} maxLength={500} onChange={(e) => set('coverUrl', e.target.value)} placeholder="https://…" />
-            {v.coverUrl.startsWith('https://') ? <img src={v.coverUrl} alt="" className="aspect-[3/2] w-full rounded-md object-cover" /> : null}
-          </div>
+          <ImageField label="Cover picture" media={media} value={v.coverUrl} onChange={(u) => set('coverUrl', u)} />
           <div className="space-y-2">
             <Label htmlFor="a-alt">Image description <span className="font-normal text-muted-foreground">for accessibility and SEO</span></Label>
             <Input id="a-alt" value={v.coverAlt} maxLength={200} onChange={(e) => set('coverAlt', e.target.value)} />

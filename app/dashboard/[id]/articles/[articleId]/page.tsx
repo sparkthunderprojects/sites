@@ -10,6 +10,7 @@ import { getUser } from '@/lib/auth';
 import { createClient } from '@/lib/supabase/server';
 import { rootDomain } from '@/lib/supabase/config';
 import { siteUrl } from '@/lib/site-url';
+import { mediaConfig } from '@/lib/media-config';
 
 export const metadata: Metadata = { title: 'Edit article' };
 
@@ -18,7 +19,7 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
   const user = await getUser();
   if (!user) redirect('/login');
   const supabase = await createClient();
-  const { data: site } = await supabase.from('sites').select('id, name, subdomain, published_at').eq('id', id).eq('kind', 'builder').maybeSingle();
+  const { data: site } = await supabase.from('sites').select('id, name, subdomain, custom_domain, published_at').eq('id', id).eq('kind', 'builder').maybeSingle();
   if (!site) notFound();
   const { data: cats } = await supabase.from('site_categories').select('name').eq('site_id', id).order('name');
 
@@ -36,8 +37,9 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
       faqs: faqsToText(a.faqs as { q: string; a: string }[]), seoTitle: a.seo_title, seoDescription: a.seo_description, canonicalUrl: a.canonical_url ?? '', noIndex: !!a.no_index, status: a.status as 'draft' | 'published',
     };
   }
+  const media = await mediaConfig(user.id);
   const root = await rootDomain();
-  const liveBase = site.published_at && site.subdomain ? siteUrl(site.subdomain, root) : '';
+  const liveBase = site.published_at && site.subdomain ? (site.custom_domain ? `https://${site.custom_domain}` : siteUrl(site.subdomain, root)) : '';
 
   return (
     <>
@@ -45,7 +47,7 @@ export default async function ArticleEditPage({ params }: { params: Promise<{ id
       <main className="mx-auto max-w-6xl px-6 py-10">
         <Link href={`/dashboard/${id}/articles`} className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> All articles</Link>
         <h1 className="mb-8 mt-4 text-3xl font-semibold">{isNew ? 'New article' : 'Edit article'}</h1>
-        <ArticleForm siteId={id} articleId={isNew ? null : articleId} initial={initial} categories={(cats ?? []).map((c) => c.name)} liveBase={liveBase} />
+        <ArticleForm siteId={id} articleId={isNew ? null : articleId} initial={initial} categories={(cats ?? []).map((c) => c.name)} liveBase={liveBase} media={media} />
       </main>
     </>
   );

@@ -17,12 +17,13 @@ const COPY: Record<Mode, { button: string; busy: string }> = {
   reset: { button: 'Set new password', busy: 'Saving…' },
 };
 
-export function AuthForm({ action, mode, initialError }: { action: Action; mode: Mode; initialError?: string }) {
+export function AuthForm({ action, mode, initialError, next }: { action: Action; mode: Mode; initialError?: string; next?: string }) {
   const [state, formAction, pending] = useActionState(action, { error: initialError });
   const needsEmail = mode !== 'reset';
   const needsPassword = mode !== 'forgot';
   return (
     <form action={formAction} className="space-y-5">
+      {next ? <input type="hidden" name="next" value={next} /> : null}
       {needsEmail ? (
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>

@@ -7,6 +7,7 @@ export interface Page {
   slug: string; // '' for the home page
   title: string;
   description: string;
+  seoTitle?: string; // the title search engines see, if different from the menu title
   inNav: boolean;
   sections: Block[];
 }
@@ -56,6 +57,7 @@ const pageSchema = z.object({
   slug: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$|^$/).max(40),
   title: z.string().min(1).max(80),
   description: z.string().max(300),
+  seoTitle: z.string().max(90).optional(),
   inNav: z.boolean(),
   sections: z.array(blockSchema).max(40),
 });

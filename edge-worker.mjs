@@ -18,7 +18,7 @@ const FRESH_404_MS = 2 * 60_000;
 const KEEP_S = 60 * 60; // how long a copy may stay in the cache at all (stale copies are served within this)
 
 const JUNK = /(\.(php\d?|phtml|asp|aspx|jsp|cgi|env|git|svn|sql|bak|old|swp|ini|yml|yaml|log|zip|tar|gz|7z|rar)(\/|$)|wp-(admin|login|content|includes|json)|xmlrpc|phpmyadmin|cgi-bin|\/\.(env|git|aws|ssh|ds_store|htaccess)|\/vendor\/|\/etc\/passwd|boaform|actuator|\.\.\/|\.\.%2f)/i;
-const APP_PATHS = /^\/(dashboard|login|signup|auth|forgot-password|reset-password|api|_next\/(image|data)|cdn-cgi)(\/|$)/;
+const APP_PATHS = /^\/(admin|dashboard|login|signup|auth|forgot-password|reset-password|api|_next\/(image|data)|cdn-cgi)(\/|$)/;
 const RSC_HEADERS = ['rsc', 'next-router-state-tree', 'next-router-prefetch', 'next-router-segment-prefetch', 'next-url'];
 const TRACKING = /^(utm_.+|fbclid|gclid|msclkid|igshid|mc_cid|mc_eid|ref|ref_src|_hsenc|_hsmi)$/i;
 

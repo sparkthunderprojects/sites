@@ -55,7 +55,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
   if (r.kind === 'page') {
     const isHome = r.page.slug === '';
-    const title = isHome && site.doc.seo?.tagline ? `${brand} · ${site.doc.seo.tagline}` : isHome ? brand : `${r.page.title} · ${brand}`;
+    const title = r.page.seoTitle?.trim() || (isHome && site.doc.seo?.tagline ? `${brand} · ${site.doc.seo.tagline}` : isHome ? brand : `${r.page.title} · ${brand}`);
     const description = r.page.description || (isHome ? site.doc.seo?.tagline : undefined) || undefined;
     const url = `${base}${r.page.slug ? `/${r.page.slug}` : ''}` || base;
     const img = socialImage(site.doc);

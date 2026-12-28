@@ -41,6 +41,13 @@ export async function login(_: FormState, formData: FormData): Promise<FormState
   if (error) {
     return { error: /confirm/i.test(error.message) ? 'Please confirm your email first. Check your inbox.' : 'Incorrect email or password.' };
   }
+  // Only a same-site admin path is honoured, so the login page cannot be used to bounce people elsewhere.
+  const next = String(formData.get('next') ?? '');
+  const sub = next.match(/^\/admin\/([a-z0-9-]{1,63})$/)?.[1];
+  if (sub) {
+    const { data } = await supabase.from('sites').select('id').eq('subdomain', sub).eq('kind', 'builder').maybeSingle();
+    if (data) redirect(`/dashboard/${data.id}/admin`);
+  }
   redirect('/dashboard');
 }
 

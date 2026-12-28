@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import {
-  ArrowLeft, Check, ExternalLink, FileText, Inbox, Layers, Loader2, Monitor, MousePointerClick, Newspaper, Palette, Settings2, Smartphone,
+  ArrowLeft, Check, ExternalLink, FileText, Inbox, LayoutDashboard, Layers, Loader2, Monitor, MousePointerClick, Newspaper, Palette, Settings2, Smartphone,
 } from 'lucide-react';
 import { changeSubdomain, deleteSite, publishSite, saveDraft, setCustomDomain, unpublishSite } from '@/app/actions';
 import type { ArticleCard } from '@/lib/articles';
@@ -164,6 +164,9 @@ export function Editor({ siteId, initialDoc, subdomain: initialSub, publishedAt:
         </div>
 
         <div className="flex items-center gap-2">
+          <Button asChild variant="outline" size="sm" className="gap-1.5">
+            <Link href={`/dashboard/${siteId}/admin`}><LayoutDashboard className="h-4 w-4" /><span className="hidden md:inline">Admin</span></Link>
+          </Button>
           <Button asChild variant="ghost" size="sm" className="gap-1.5">
             <Link href={`/dashboard/${siteId}/articles`}><Newspaper className="h-4 w-4" /><span className="hidden md:inline">Articles</span></Link>
           </Button>

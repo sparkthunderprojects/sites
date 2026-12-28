@@ -11,7 +11,7 @@ export function ScaledFrame({
 }: {
   children: React.ReactNode;
   designWidth?: number;
-  height: number;
+  height: number | string;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);

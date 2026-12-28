@@ -69,7 +69,8 @@ export function siteGraph(doc: SiteDoc, base: string) {
         ...(s.sameAs?.length ? { sameAs: s.sameAs } : {}),
       },
       {
-        '@type': 'WebSite', '@id': `${root}#website`, name: doc.brand.name, url: root, inLanguage: s.locale || 'en-GB',
+        '@type': 'WebSite', '@id': `${root}#website`, name: doc.brand.name, url: root,
+        ...(/^the /i.test(doc.brand.name) ? { alternateName: doc.brand.name.slice(4) } : {}), inLanguage: s.locale || 'en-GB',
         ...(s.tagline ? { description: s.tagline } : {}), publisher: { '@id': `${root}#organization` },
       },
     ],

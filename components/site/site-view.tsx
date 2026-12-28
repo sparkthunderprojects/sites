@@ -7,7 +7,8 @@ import { safeImage, safeUrl, type Page, type SiteDoc } from '@/lib/doc';
 import { readableOn, themeStyle } from '@/lib/themes';
 import { articleHref, coverSrc, type ArticleCard } from '@/lib/articles';
 import { SUBVERSES } from '@/lib/subverses';
-import { HeroCarousel } from './hero-carousel';
+import { readBanners } from '@/lib/banners';
+import { BannerStack } from './banners';
 import { ContactForm } from './contact-form';
 import { SiteHeaderBar } from './site-header';
 
@@ -105,12 +106,6 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
       const style = str(p.style, 'gradient');
       const img = safeImage(str(p.imageUrl));
       const bg = style === 'image' && img ? { backgroundImage: `url("${img.replace(/["'()\\\s]/g, encodeURIComponent)}")` } : undefined;
-      // Extra banner slides come from slide2Image ... slide6Image, each with an optional Href, Alt and Fit. Fit 'art' shows the whole picture over its full-width Bg image;
-      // Fit 'title' does the same with a title-sized lettering image and an optional Tagline above it.
-      const extra = [2, 3, 4, 5, 6].flatMap((k) => {
-        const src = safeImage(str(p[`slide${k}Image`]));
-        return src ? [{ src, to: str(p[`slide${k}Href`]), alt: str(p[`slide${k}Alt`], `Slide ${k}`), fit: str(p[`slide${k}Fit`]), tagline: str(p[`slide${k}Tagline`]), bg: safeImage(str(p[`slide${k}Bg`])) }] : [];
-      });
       const hero = (
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
           {style === 'banner' && img ? (
@@ -137,31 +132,9 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
           </div>
         </div>
       );
-      if (!extra.length || view.editor) return hero;
-      return (
-        <HeroCarousel
-          slides={[
-            { label: view.doc.brand.name, node: hero },
-            ...extra.map((x) => {
-              const inner = (
-                <>
-                  {x.fit === 'art' || x.fit === 'title' ? <span className="sp-art-bg" style={{ backgroundImage: `url("${x.bg || x.src}")` }} aria-hidden /> : null}
-                  {x.fit === 'title' ? (
-                    <span className="sp-title-stack">
-                      {x.tagline ? <span className="sp-tagline">{x.tagline}</span> : null}
-                      <img src={x.src} alt={x.alt} />
-                    </span>
-                  ) : (
-                    <img src={x.src} alt={x.alt} />
-                  )}
-                </>
-              );
-              const cls = x.fit === 'art' ? 'sp-art' : x.fit === 'title' ? 'sp-title' : 'sp-slide-link';
-              return { label: x.alt, node: x.to ? <a className={cls} href={href(x.to)}>{inner}</a> : <div className={cls}>{inner}</div> };
-            }),
-          ]}
-        />
-      );
+      // Only the home page's banner style has a banner list; every other hero is drawn as it is.
+      if (view.editor || style !== 'banner') return hero;
+      return <BannerStack banners={readBanners(p)} main={hero} mainLabel={view.doc.brand.name} href={href} />;
     }
     case 'features':
       return (

@@ -103,3 +103,17 @@ export async function deleteArticle(siteId: string, articleId: string): Promise<
   const { error } = await supabase.from('site_articles').delete().eq('id', articleId).eq('site_id', siteId);
   return { ok: !error };
 }
+
+/** Fetches a Google Doc that is shared as "Anyone with the link". The request can only be for a docs.google.com document. */
+export async function fetchGoogleDoc(link: string): Promise<{ ok: true; html: string } | { ok: false; error: string }> {
+  if (!(await getUser())) return { ok: false, error: 'Please log in again.' };
+  const id = String(link).match(/^https:\/\/docs\.google\.com\/document\/(?:u\/\d\/)?d\/([A-Za-z0-9_-]{20,})/)?.[1];
+  if (!id) return { ok: false, error: 'Paste a Google Docs link (https://docs.google.com/document/d/…).' };
+  const res = await fetch(`https://docs.google.com/document/d/${id}/export?format=html`, { cache: 'no-store' }).catch(() => null);
+  if (!res?.ok || !(res.headers.get('content-type') ?? '').includes('text/html') || new URL(res.url || 'https://docs.google.com').hostname.startsWith('accounts.')) {
+    return { ok: false, error: 'Could not open that document. In Google Docs choose Share, then "Anyone with the link".' };
+  }
+  const html = await res.text();
+  if (html.length > 4_000_000) return { ok: false, error: 'That document is too large. Download it as Word and upload the file.' };
+  return { ok: true, html };
+}

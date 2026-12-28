@@ -23,7 +23,7 @@ async function subdomainForHost(host: string): Promise<string | null> {
   }
 }
 
-const APP_PREFIXES = ['/dashboard', '/login', '/signup', '/auth', '/forgot-password', '/reset-password'];
+const APP_PREFIXES = ['/admin', '/dashboard', '/login', '/signup', '/auth', '/forgot-password', '/reset-password'];
 
 // 1) When ROOT_DOMAIN is set (e.g. "sparksite.app"), <name>.sparksite.app is rewritten to /s/<name>.
 // 2) For app pages, refresh the Supabase session cookie so logins don't silently expire.
@@ -46,6 +46,12 @@ export async function middleware(req: NextRequest) {
   const isAppHost = !host || host === 'localhost' || host.endsWith('.workers.dev') || host.endsWith('.localhost') || (!!root && (host === root || host === `www.${root}`));
   if (!isAppHost) {
     const sub = await subdomainForHost(host.replace(/^www\./, ''));
+    // <domain>/admin is the way in to that site's admin. Sign-in happens on the app's own address.
+    if (sub && root && /^\/admin\/?$/.test(req.nextUrl.pathname)) {
+      const to = NextResponse.redirect(`https://${root}/admin/${sub}`, 302);
+      to.headers.set('x-robots-tag', 'noindex, nofollow');
+      return to;
+    }
     if (sub) {
       if (host.startsWith('www.')) {
         const to = req.nextUrl.clone();

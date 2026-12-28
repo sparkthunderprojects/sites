@@ -239,6 +239,10 @@ export function PagesPanel({
           </div>
         ) : null}
         <div className="space-y-1.5">
+          <Label className="text-xs text-muted-foreground">Search title (optional)</Label>
+          <Input className="text-sm" maxLength={90} value={active.seoTitle ?? ''} onChange={(e) => upd((p) => { p.seoTitle = e.target.value || undefined; })} placeholder="The blue headline in Google. About 60 characters." />
+        </div>
+        <div className="space-y-1.5">
           <div className="flex items-center justify-between"><Label className="text-xs text-muted-foreground">Search description</Label><span className={`text-xs ${active.description.length > 160 ? 'text-destructive' : active.description.length >= 70 ? 'text-muted-foreground' : 'text-amber-600'}`}>{active.description.length}/160</span></div>
           <Textarea rows={3} maxLength={300} className="text-sm" value={active.description} onChange={(e) => upd((p) => { p.description = e.target.value; })} placeholder="Shown in Google results." />
         </div>
