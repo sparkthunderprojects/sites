@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { SiteView } from '@/components/site/site-view';
+import { SiteView, Toned } from '@/components/site/site-view';
 import { extractHeadings, Markdown } from '@/lib/markdown';
 import { articleHref, coverSrc, slugifyArticle, type ArticleCard } from '@/lib/articles';
 import { findPage, safeImage, type Page } from '@/lib/doc';
@@ -145,7 +145,7 @@ export default async function PublishedPage({ params }: { params: Params }) {
       <div className="sp-section">
         <div className="sp-wrap">
           <nav className="sp-crumbs" aria-label="Breadcrumb"><a href={basePath || '/'}>Home</a> / {r.name}</nav>
-          <h1 className="sp-h2" style={{ marginTop: '.5rem' }}>{r.name}</h1>
+          <h1 className="sp-h2" style={{ marginTop: '.5rem' }}><Toned text={r.name} /></h1>
           {r.description ? <p className="sp-lede">{r.description}</p> : null}
           <div className="sp-articles" data-layout="grid">
             {r.items.map((a, i) => (
@@ -196,7 +196,7 @@ export default async function PublishedPage({ params }: { params: Params }) {
         <nav className="sp-crumbs" aria-label="Breadcrumb">
           <a href={basePath || '/'}>Home</a> / <a href={`${basePath}/${a.category_slug}`}>{a.category_name}</a>
         </nav>
-        <h1>{a.title}</h1>
+        <h1><Toned text={a.title} /></h1>
         {a.excerpt ? <p className="sp-lede" style={{ margin: '0 auto' }}>{a.excerpt}</p> : null}
         <p className="sp-meta" style={{ marginTop: '1rem' }}>
           {[a.author_name && `By ${a.author_name}`, fmtDate(a.published_at), `${a.read_minutes} min read`].filter(Boolean).join(' · ')}

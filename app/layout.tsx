@@ -1,5 +1,6 @@
 import './globals.css';
 import './site.css';
+import './slayerverse.css';
 import type { Metadata } from 'next';
 import { Fraunces, Inter } from 'next/font/google';
 

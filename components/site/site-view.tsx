@@ -9,6 +9,20 @@ import { articleHref, coverSrc, type ArticleCard } from '@/lib/articles';
 import { ContactForm } from './contact-form';
 import { SiteHeaderBar } from './site-header';
 
+/** Colours the opening words of a heading, for skins that use two-tone headings. */
+export function Toned({ text }: { text: string }) {
+  // Splits without rewriting the text, so intended line breaks survive.
+  const words = text.trim().split(/\s+/).length;
+  const m = text.match(words > 2 ? /^(\s*\S+\s+\S+)([\s\S]*)$/ : /^(\s*\S+)(\s[\s\S]*)$/);
+  if (!m) return <>{text}</>;
+  return (
+    <>
+      <em className="sp-tone" style={{ fontStyle: 'inherit' }}>{m[1]}</em>
+      {m[2]}
+    </>
+  );
+}
+
 const ICONS: Record<string, LucideIcon> = {
   Sparkles, Zap, Shield, Heart, Star, Clock, MapPin, Phone, Mail, Check, Leaf, Palette, Camera, Coffee, Briefcase, Globe,
 };
@@ -73,7 +87,7 @@ function Heading({ eyebrow, heading, lede, center }: { eyebrow?: string; heading
   return (
     <div className={center ? 'sp-center' : undefined}>
       {eyebrow ? <span className="sp-eyebrow">{eyebrow}</span> : null}
-      {heading ? <h2 className="sp-h2">{heading}</h2> : null}
+      {heading ? <h2 className="sp-h2"><Toned text={heading} /></h2> : null}
       {lede ? <p className="sp-lede">{lede}</p> : null}
     </div>
   );
@@ -104,7 +118,7 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
           ) : null}
           <div className="sp-wrap">
             {str(p.eyebrow) ? <span className="sp-eyebrow">{str(p.eyebrow)}</span> : null}
-            <h1>{str(p.heading)}</h1>
+            <h1><Toned text={str(p.heading)} /></h1>
             {str(p.subheading) ? <p className="sp-lede">{str(p.subheading)}</p> : null}
             {str(p.primaryLabel) || str(p.secondaryLabel) ? (
               <div className="sp-actions">
@@ -157,7 +171,7 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
         <div className="sp-section">
           <div className="sp-wrap">
             <div className={`sp-text${center ? ' sp-center' : ''}`}>
-              {str(p.heading) ? <h2 className="sp-h2">{str(p.heading)}</h2> : null}
+              {str(p.heading) ? <h2 className="sp-h2"><Toned text={str(p.heading)} /></h2> : null}
               <Paragraphs text={str(p.body)} />
             </div>
           </div>
@@ -324,7 +338,7 @@ export function SiteView(view: SiteViewProps) {
   const seen = new Set<string>();
 
   return (
-    <div className={`sp-root${editor ? ' sp-edit' : ''}`} style={style} data-dark={dark} data-radius={t.radius}>
+    <div className={`sp-root${editor ? ' sp-edit' : ''}`} style={style} data-dark={dark} data-radius={t.radius} data-preset={t.preset}>
       <SiteHeaderBar
         brand={doc.brand.name}
         logoUrl={safeImage(doc.brand.logoUrl)}
@@ -351,6 +365,7 @@ export function SiteView(view: SiteViewProps) {
               key={block.id}
               id={anchor}
               data-block={block.id}
+              data-type={block.type}
               data-selected={editor?.selectedId === block.id}
               onClick={editor ? () => editor.onSelect(block.id) : undefined}
             >

@@ -1,0 +1,103 @@
+/* The Slayerverse skin: the Knightverge Legacy design system in steel and crimson.
+   Everything is scoped to the 'slayerverse' theme preset, so no other site is touched. */
+.sp-root[data-preset='slayerverse'] {
+  --sv-red: #e0222c; --sv-deep: #7e0b12; --sv-silver: #c9ced6;
+  --sv-hi: #3b414b; --sv-lo: #191c22; --sv-card: #13161d; --sv-line: #2a2f39;
+  --sv-epic: 'Cinzel', Georgia, serif; --sv-display: 'Oswald', Impact, sans-serif;
+  --s-body: 'Barlow', system-ui, sans-serif; --s-heading: 'Cinzel', Georgia, serif;
+  --s-surface: var(--sv-card); --s-line: var(--sv-line); --s-border: var(--sv-line);
+  --s-bg: #0c0f15; --s-muted: #a9b0bc;
+  background: radial-gradient(ellipse 90% 40% at 50% -5%, rgba(224,34,44,.09), transparent) , var(--s-bg);
+}
+[data-preset='slayerverse'] :is(h1, h2, h3) { font-family: var(--sv-epic); text-transform: uppercase; letter-spacing: .02em; font-weight: 900; }
+[data-preset='slayerverse'] .sp-tone { font-style: normal; color: #e8404a; }
+[data-preset='slayerverse'] .sp-wrap { max-width: none; padding-left: clamp(20px, 4.2vw, 80px); padding-right: clamp(20px, 4.2vw, 80px); }
+[data-preset='slayerverse'] .sp-section { padding: 80px 0; }
+[data-preset='slayerverse'] .sp-h2 { font-size: clamp(30px, 4cqw, 52px); text-align: center; }
+[data-preset='slayerverse'] .sp-eyebrow { font-family: var(--sv-display); letter-spacing: .3em; font-size: 12px; color: #e8404a; }
+
+/* Header: angled steel plates */
+[data-preset='slayerverse'] .sp-header { background: #10131a; border-bottom: 1px solid #4a1a1f; }
+[data-preset='slayerverse'] .sp-header .sp-wrap { height: 68px; padding-left: 0; padding-right: clamp(12px, 2vw, 32px); }
+[data-preset='slayerverse'] .sp-brand { align-self: stretch; padding: 0 52px 0 clamp(16px, 2.4vw, 40px); font-family: var(--sv-epic); font-weight: 900; font-size: 19px; text-transform: uppercase; letter-spacing: .04em; background: linear-gradient(180deg, var(--sv-hi), var(--sv-lo)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); clip-path: polygon(0 0, 100% 0, calc(100% - 26px) 100%, 0 100%); }
+[data-preset='slayerverse'] .sp-nav a:not(.sp-btn) { font-family: var(--sv-display); text-transform: uppercase; letter-spacing: .08em; font-size: 15px; color: #d5d8de; border-bottom: 2px solid transparent; padding-block: 6px; }
+[data-preset='slayerverse'] .sp-nav a:not(.sp-btn):is(:hover, [aria-current='page']) { color: #fff; border-bottom-color: var(--sv-red); }
+
+/* Hexagon buttons */
+[data-preset='slayerverse'] .sp-btn { font-family: var(--sv-display); font-weight: 600; text-transform: uppercase; letter-spacing: .1em; font-size: 15px; color: #fff; border: 0; border-radius: 0; padding: 14px 34px; background: linear-gradient(180deg, #f0343e 0%, var(--sv-deep) 100%); clip-path: polygon(16px 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 16px 100%, 0 50%); }
+[data-preset='slayerverse'] .sp-btn:hover { filter: brightness(1.14); box-shadow: none; }
+[data-preset='slayerverse'] .sp-btn--ghost { background: linear-gradient(180deg, #555d69, #232830); }
+[data-preset='slayerverse'] .sp-nav .sp-btn { padding: 11px 28px; font-size: 14px; color: #fff; }
+
+/* Hero */
+[data-preset='slayerverse'] .sp-hero { border-bottom: 1px solid var(--sv-line); }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] { padding-bottom: 68px; background: radial-gradient(ellipse 60% 55% at 50% 36%, rgba(196,20,30,.34), transparent 70%), radial-gradient(ellipse 100% 60% at 50% 100%, rgba(120,10,18,.35), transparent 70%), repeating-linear-gradient(115deg, rgba(255,255,255,.014) 0 1px, transparent 1px 7px), #08090d; }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-banner { max-width: 1500px; margin: 0 auto; }
+[data-preset='slayerverse'] .sp-hero[data-style='plain'] { padding: 88px 0 72px; background: radial-gradient(ellipse 55% 90% at 50% 0%, rgba(196,20,30,.28), transparent 72%), #0a0c11; }
+[data-preset='slayerverse'] .sp-hero h1 { max-width: 22ch; font-size: clamp(36px, 5.6cqw, 72px); font-weight: 900; }
+[data-preset='slayerverse'] .sp-hero :is(.sp-eyebrow) { display: block; }
+
+/* Stat band */
+[data-preset='slayerverse'] [data-type='stats'] .sp-section { padding: 0 !important; }
+[data-preset='slayerverse'] [data-type='stats'] .sp-wrap { padding: 0; }
+[data-preset='slayerverse'] .sp-stats { grid-template-columns: repeat(4, 1fr); gap: 0; padding: 0; border-block: 0; border-bottom: 1px solid var(--sv-line); text-align: center; }
+@container site (max-width: 680px) { [data-preset='slayerverse'] .sp-stats { grid-template-columns: repeat(2, 1fr); } }
+[data-preset='slayerverse'] .sp-stat { padding: 30px 12px; border-right: 1px solid var(--sv-line); }
+[data-preset='slayerverse'] .sp-stat b { font-family: var(--sv-display); color: #f0424c; letter-spacing: 0; }
+[data-preset='slayerverse'] .sp-stat span { font-size: 12px; letter-spacing: .28em; text-transform: uppercase; }
+
+/* Notched frame (the Legacy "Explore more" panel) */
+[data-preset='slayerverse'] :is([data-type='text'], [data-type='faq']) .sp-section > .sp-wrap { position: relative; }
+[data-preset='slayerverse'] :is([data-type='text'], [data-type='faq']) .sp-section > .sp-wrap > * { max-width: 920px; margin-left: auto; margin-right: auto; }
+[data-preset='slayerverse'] :is(.sp-text, [data-type='faq'] .sp-section > .sp-wrap) { position: relative; border: 1px solid rgba(224,34,44,.75); border-radius: 8px; background: linear-gradient(180deg, #10131b, #0c0f16); padding: 52px clamp(22px, 5vw, 64px) 48px; }
+[data-preset='slayerverse'] [data-type='faq'] .sp-section > .sp-wrap { max-width: 1050px; width: calc(100% - 40px); }
+[data-preset='slayerverse'] :is(.sp-text, [data-type='faq'] .sp-section > .sp-wrap)::before,
+[data-preset='slayerverse'] :is(.sp-text, [data-type='faq'] .sp-section > .sp-wrap)::after { content: ''; position: absolute; left: 50%; width: 138px; height: 8px; transform: translateX(-50%); background: var(--sv-red); }
+[data-preset='slayerverse'] :is(.sp-text, [data-type='faq'] .sp-section > .sp-wrap)::before { top: -8px; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 100%, 0 100%); }
+[data-preset='slayerverse'] :is(.sp-text, [data-type='faq'] .sp-section > .sp-wrap)::after { bottom: -8px; clip-path: polygon(0 0, 100% 0, calc(100% - 14px) 100%, 14px 100%); }
+[data-preset='slayerverse'] .sp-text.sp-center { margin: 0 auto; }
+[data-preset='slayerverse'] .sp-faq { margin-left: auto; margin-right: auto; }
+
+/* Art tiles (Legacy archetype cards) */
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] { grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-article-card { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 400px; overflow: hidden; border: 1px solid var(--sv-line); border-radius: 7px; background: #0b0d12; transition: transform .2s, border-color .2s; }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-article-card:hover { transform: translateY(-3px); border-color: var(--sv-red); }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-media { position: absolute; inset: 0; aspect-ratio: auto; border: 0; border-radius: 0; }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-article-card:nth-child(odd) .sp-ph { background: radial-gradient(ellipse 80% 70% at 50% 18%, #8d1620, #2a070b 62%, #0b0d12) !important; }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-article-card:nth-child(even) .sp-ph { background: radial-gradient(ellipse 80% 70% at 50% 18%, #4b5563, #171b22 62%, #0b0d12) !important; }
+[data-preset='slayerverse'] .sp-ph::after { background: url('/slayerverse/icon.png') 50% 26% / auto 52% no-repeat; opacity: .28; }
+[data-preset='slayerverse'] .sp-articles[data-layout='grid'] .sp-article-body { position: relative; padding: 90px 24px 22px; background: linear-gradient(180deg, transparent, rgba(5,6,9,.9) 45%, #050609); }
+[data-preset='slayerverse'] .sp-article-body h3 { font-size: 1.5rem; }
+[data-preset='slayerverse'] .sp-article-body .sp-eyebrow { margin: 0; padding: 2px 9px; background: var(--sv-deep); color: #fff; font-size: 10px; letter-spacing: .2em; border-radius: 2px; }
+[data-preset='slayerverse'] .sp-article-body p { color: #c5cad3; font-size: 15px; }
+
+/* Chapter rows */
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] { counter-reset: sv; gap: 12px; max-width: 980px; margin-left: auto; margin-right: auto; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-article-card { counter-increment: sv; grid-template-columns: 76px 1fr; align-items: center; padding: 18px 22px; background: var(--sv-card); border: 1px solid var(--sv-line); border-left: 3px solid var(--sv-red); border-radius: 5px; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-article-card:hover { border-color: var(--sv-red); }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-media { aspect-ratio: auto; border: 0; background: none; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-media > * { display: none; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-media::before { content: counter(sv, upper-roman); display: block; text-align: center; font-family: var(--sv-epic); font-weight: 900; font-size: 30px; color: #e8404a; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-article-body { padding: 0; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] .sp-article-body :is(.sp-eyebrow, .sp-meta) { display: none; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] h3 { margin: 0 0 4px; font-size: 1.15rem; }
+[data-preset='slayerverse'] .sp-articles[data-layout='list'] p { margin: 0; }
+
+/* Reading pages */
+[data-preset='slayerverse'] .sp-article-head { max-width: none; padding-top: 64px; padding-bottom: 36px; margin-bottom: 36px; border-bottom: 1px solid var(--sv-line); background: radial-gradient(ellipse 55% 100% at 50% 0%, rgba(196,20,30,.28), transparent 72%); }
+[data-preset='slayerverse'] .sp-article-head h1 { font-size: clamp(2.2rem, 5vw, 4rem); }
+[data-preset='slayerverse'] .sp-prose h2 { padding-bottom: 12px; position: relative; }
+[data-preset='slayerverse'] .sp-prose h2::after { content: ''; position: absolute; left: 0; bottom: 0; width: 72px; height: 3px; background: linear-gradient(90deg, var(--sv-red), var(--sv-deep)); }
+[data-preset='slayerverse'] .sp-prose a { color: #ff6069; }
+[data-preset='slayerverse'] .sp-toc { background: var(--sv-card); border-bottom: 3px solid var(--sv-red); }
+
+[data-preset='slayerverse'] .sp-footer { background: #090b10; border-top: 1px solid #4a1a1f; }
+@container site (max-width: 680px) {
+  [data-preset='slayerverse'] .sp-header .sp-wrap { padding-right: 14px; }
+  [data-preset='slayerverse'] .sp-nav { top: 68px; }
+  [data-preset='slayerverse'] .sp-brand { font-size: 15px; padding-right: 40px; }
+}
+
+/* The banner already shows the title as the logo: keep the h1 for search engines and screen readers only. */
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-wrap { margin-top: -3vw; }
