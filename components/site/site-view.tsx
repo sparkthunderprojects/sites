@@ -104,10 +104,10 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
       const style = str(p.style, 'gradient');
       const img = safeImage(str(p.imageUrl));
       const bg = style === 'image' && img ? { backgroundImage: `url("${img.replace(/["'()\\\s]/g, encodeURIComponent)}")` } : undefined;
-      // Extra banner slides come from slide2Image ... slide6Image, each with an optional Href, Alt and Fit ('art' shows the whole picture).
+      // Extra banner slides come from slide2Image ... slide6Image, each with an optional Href, Alt and Fit. Fit 'art' shows the whole picture over its full-width Bg image.
       const extra = [2, 3, 4, 5, 6].flatMap((k) => {
         const src = safeImage(str(p[`slide${k}Image`]));
-        return src ? [{ src, to: str(p[`slide${k}Href`]), alt: str(p[`slide${k}Alt`], `Slide ${k}`), art: str(p[`slide${k}Fit`]) === 'art' }] : [];
+        return src ? [{ src, to: str(p[`slide${k}Href`]), alt: str(p[`slide${k}Alt`], `Slide ${k}`), art: str(p[`slide${k}Fit`]) === 'art', bg: safeImage(str(p[`slide${k}Bg`])) }] : [];
       });
       const hero = (
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
@@ -143,7 +143,7 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
             ...extra.map((x) => {
               const inner = (
                 <>
-                  {x.art ? <span className="sp-art-bg" style={{ backgroundImage: `url("${x.src}")` }} aria-hidden /> : null}
+                  {x.art ? <span className="sp-art-bg" style={{ backgroundImage: `url("${x.bg || x.src}")` }} aria-hidden /> : null}
                   <img src={x.src} alt={x.alt} />
                 </>
               );
