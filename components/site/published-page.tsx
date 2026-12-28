@@ -8,9 +8,11 @@ import { loadArticle, loadArticles, loadRedirect, loadSite } from '@/lib/public-
 import { absolute, clip, graph, JsonLd, robotsMeta, siteBase, siteGraph, siteMetaExtras, socialImage } from '@/lib/seo';
 import { googleFontsHref } from '@/lib/themes';
 
-export const dynamic = 'force-dynamic';
+// Shared by the three route files under app/s/[subdomain]. A catch-all route would put "..." in the
+// built script's URL, which the firewall on the platform domain blocks as a path traversal.
+export type Params = Promise<{ subdomain: string; first?: string; second?: string }>;
 
-type Params = Promise<{ subdomain: string; slug?: string[] }>;
+const toSlug = (...parts: (string | undefined)[]) => parts.filter((p): p is string => !!p);
 
 const fmtDate = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 
@@ -34,7 +36,8 @@ async function resolve(subdomain: string, slug: string[] = []): Promise<Resolved
 }
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
-  const { subdomain, slug = [] } = await params;
+  const { subdomain, first, second } = await params;
+  const slug = toSlug(first, second);
   const site = await loadSite(subdomain);
   if (!site) return { title: 'Not found', robots: { index: false } };
   const { base, origin } = await siteBase(subdomain);
@@ -95,8 +98,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 }
 
 export default async function PublishedPage({ params }: { params: Params }) {
-  const { subdomain, slug = [] } = await params;
-  if (slug.length > 2) notFound();
+  const { subdomain, first, second } = await params;
+  const slug = toSlug(first, second);
   const site = await loadSite(subdomain);
   if (!site) notFound();
   const r = await resolve(subdomain, slug);
