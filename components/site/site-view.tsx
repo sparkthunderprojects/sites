@@ -104,7 +104,11 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
       const style = str(p.style, 'gradient');
       const img = safeImage(str(p.imageUrl));
       const bg = style === 'image' && img ? { backgroundImage: `url("${img.replace(/["'()\\\s]/g, encodeURIComponent)}")` } : undefined;
-      const second = safeImage(str(p.slide2Image));
+      // Extra banner slides come from slide2Image ... slide6Image, each with an optional Href, Alt and Fit ('art' shows the whole picture).
+      const extra = [2, 3, 4, 5, 6].flatMap((k) => {
+        const src = safeImage(str(p[`slide${k}Image`]));
+        return src ? [{ src, to: str(p[`slide${k}Href`]), alt: str(p[`slide${k}Alt`], `Slide ${k}`), art: str(p[`slide${k}Fit`]) === 'art' }] : [];
+      });
       const hero = (
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
           {style === 'banner' && img ? (
@@ -131,13 +135,21 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
           </div>
         </div>
       );
-      if (!second || view.editor) return hero;
-      const alt = str(p.slide2Alt, 'Featured');
+      if (!extra.length || view.editor) return hero;
       return (
         <HeroCarousel
           slides={[
             { label: view.doc.brand.name, node: hero },
-            { label: alt, node: <a className="sp-slide-link" href={href(str(p.slide2Href))}><img src={second} alt={alt} /></a> },
+            ...extra.map((x) => {
+              const inner = (
+                <>
+                  {x.art ? <span className="sp-art-bg" style={{ backgroundImage: `url("${x.src}")` }} aria-hidden /> : null}
+                  <img src={x.src} alt={x.alt} />
+                </>
+              );
+              const cls = x.art ? 'sp-art' : 'sp-slide-link';
+              return { label: x.alt, node: x.to ? <a className={cls} href={href(x.to)}>{inner}</a> : <div className={cls}>{inner}</div> };
+            }),
           ]}
         />
       );

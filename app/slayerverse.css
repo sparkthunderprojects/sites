@@ -142,3 +142,10 @@
 @keyframes sp-bar { from { width: 0; } to { width: 100%; } }
 .sp-pause { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .sp-slide { transition: none; } }
+
+/* Square artwork slides: the whole picture, sized to be seen without scrolling, over a soft blur of itself. */
+.sp-art { position: relative; display: block; overflow: hidden; min-height: 100%; background: #000; }
+.sp-art-bg { position: absolute; inset: -60px; background-size: cover; background-position: center; filter: blur(36px) brightness(.45); }
+.sp-art img { position: absolute; top: 16px; left: 50%; transform: translateX(-50%); height: min(calc(100% - 64px), calc(100svh - 100px)); width: auto; aspect-ratio: 1; object-fit: contain;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+@container site (max-width: 767px) { .sp-art img { top: 50%; width: 100%; height: auto; transform: translate(-50%, -50%); } }
