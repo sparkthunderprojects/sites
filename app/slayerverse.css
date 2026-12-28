@@ -106,3 +106,18 @@
 [data-preset='slayerverse'] [data-type='articles'] .sp-articles[data-layout='grid'] .sp-article-card { min-height: 520px; }
 [data-preset='slayerverse'] .sp-article-card .sp-media img { object-position: 50% 0; }
 [data-preset='slayerverse'] .sp-cover img { max-height: none; width: auto; max-width: 100%; height: min(70vh, 40rem); object-fit: contain; margin: 0 auto; }
+
+/* Home banner: the same frame as the Knightverge Legacy hero (full width at 1792:1024, 36rem minimum on phones). */
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] { display: flex; flex-direction: column; justify-content: center; min-height: 36rem; padding: clamp(96px, 9vw, 160px) 0 48px; }
+@container site (min-width: 768px) { [data-preset='slayerverse'] .sp-hero[data-style='banner'] { min-height: 0; aspect-ratio: 1792 / 1024; } }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-banner-wrap { position: static; }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-banner { width: min(74%, 1200px); min-height: 0; height: auto; -webkit-mask-image: none; mask-image: none; filter: drop-shadow(0 18px 40px rgba(0,0,0,.7)); }
+@container site (max-width: 767px) { [data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-banner { width: 94%; } }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-credit { top: clamp(20px, 3vw, 48px); }
+[data-preset='slayerverse'] .sp-hero[data-style='banner'] .sp-wrap { margin-top: clamp(16px, 2.4vw, 36px); }
+
+/* Header: the full wordmark on the steel plate. The icon and name stay in the page for screen readers. */
+[data-preset='slayerverse'] .sp-brand { width: 300px; flex: none; background: url('/slayerverse/logo.png') 44% 50% / auto 50px no-repeat, linear-gradient(180deg, var(--sv-hi), var(--sv-lo)); }
+[data-preset='slayerverse'] .sp-brand img { display: none; }
+[data-preset='slayerverse'] .sp-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container site (max-width: 680px) { [data-preset='slayerverse'] .sp-brand { width: 230px; background-size: auto 40px, auto; } }
