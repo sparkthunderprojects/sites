@@ -6,6 +6,7 @@ import { list, resolveProps, str, type Block } from '@/lib/blocks';
 import { safeImage, safeUrl, type Page, type SiteDoc } from '@/lib/doc';
 import { readableOn, themeStyle } from '@/lib/themes';
 import { articleHref, coverSrc, type ArticleCard } from '@/lib/articles';
+import { HeroCarousel } from './hero-carousel';
 import { ContactForm } from './contact-form';
 import { SiteHeaderBar } from './site-header';
 
@@ -103,7 +104,8 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
       const style = str(p.style, 'gradient');
       const img = safeImage(str(p.imageUrl));
       const bg = style === 'image' && img ? { backgroundImage: `url("${img.replace(/["'()\\\s]/g, encodeURIComponent)}")` } : undefined;
-      return (
+      const second = safeImage(str(p.slide2Image));
+      const hero = (
         <div className="sp-hero" data-style={style === 'image' && !img ? 'plain' : style} data-align={str(p.align, 'left')} style={bg}>
           {style === 'banner' && img ? (
             <div className="sp-banner-wrap">
@@ -128,6 +130,16 @@ function BlockBody({ block, props, view }: { block: Block; props: ReturnType<typ
             ) : null}
           </div>
         </div>
+      );
+      if (!second || view.editor) return hero;
+      const alt = str(p.slide2Alt, 'Featured');
+      return (
+        <HeroCarousel
+          slides={[
+            { label: view.doc.brand.name, node: hero },
+            { label: alt, node: <a className="sp-slide-link" href={href(str(p.slide2Href))}><img src={second} alt={alt} /></a> },
+          ]}
+        />
       );
     }
     case 'features':

@@ -121,3 +121,24 @@
 [data-preset='slayerverse'] .sp-brand img { display: none; }
 [data-preset='slayerverse'] .sp-brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @container site (max-width: 680px) { [data-preset='slayerverse'] .sp-brand { width: 230px; background-size: auto 40px, auto; } }
+
+/* Banner carousel. Invisible slides are also removed from tab order by visibility. */
+.sp-carousel { position: relative; background: #000; }
+.sp-slides { display: grid; }
+.sp-slide { grid-area: 1 / 1; min-width: 0; display: grid; visibility: hidden; opacity: 0; transition: opacity .7s ease, visibility .7s; }
+.sp-slide[data-live='true'] { visibility: visible; opacity: 1; }
+.sp-slide-link { position: relative; display: block; min-height: 100%; background: #000; }
+.sp-slide-link img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
+@container site (max-width: 767px) { .sp-slide-link { overflow: hidden; } .sp-slide-link img { width: 160%; max-width: none; left: -30%; object-fit: contain; } }
+.sp-arrow { position: absolute; top: 50%; z-index: 3; transform: translateY(-50%); display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 4px; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+.sp-arrow--prev { left: 24px; } .sp-arrow--next { right: 24px; }
+.sp-arrow:hover, .sp-pause:hover { background: rgba(255,255,255,.24); }
+@container site (max-width: 767px) { .sp-arrow { display: none; } }
+.sp-dots { position: absolute; left: 0; right: 0; bottom: 16px; z-index: 3; display: flex; align-items: center; gap: 8px; max-width: 24rem; margin: 0 auto; padding: 0 16px; }
+.sp-dot { flex: 1; padding: 8px 0; border: 0; background: none; cursor: pointer; }
+.sp-dot span { display: block; height: 3px; background: rgba(255,255,255,.22); }
+.sp-dot i { display: block; height: 100%; background: #e0222c; }
+.sp-dot i[data-auto='true'] { animation: sp-bar linear both; }
+@keyframes sp-bar { from { width: 0; } to { width: 100%; } }
+.sp-pause { display: grid; place-items: center; width: 32px; height: 32px; border: 0; border-radius: 4px; background: rgba(255,255,255,.12); color: #fff; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .sp-slide { transition: none; } }
